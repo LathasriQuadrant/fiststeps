@@ -10,33 +10,232 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdministrationRouteImport } from './routes/administration'
+import { Route as AnalysisRouteImport } from './routes/analysis'
+import { Route as ApprovalsRouteImport } from './routes/approvals'
+import { Route as BlocksRouteImport } from './routes/blocks'
+import { Route as BomRouteImport } from './routes/bom'
+import { Route as CmtRouteImport } from './routes/cmt'
+import { Route as ComparisonRouteImport } from './routes/comparison'
+import { Route as CostingRouteImport } from './routes/costing'
+import { Route as FabricRouteImport } from './routes/fabric'
+import { Route as InquiriesRouteImport } from './routes/inquiries'
+import { Route as NewCostingRouteImport } from './routes/new-costing'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as TrimsRouteImport } from './routes/trims'
+import { Route as VariantsRouteImport } from './routes/variants'
+import { Route as InquiriesIdRouteImport } from './routes/inquiries_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdministrationRoute = AdministrationRouteImport.update({
+  id: '/administration',
+  path: '/administration',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalysisRoute = AnalysisRouteImport.update({
+  id: '/analysis',
+  path: '/analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApprovalsRoute = ApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlocksRoute = BlocksRouteImport.update({
+  id: '/blocks',
+  path: '/blocks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BomRoute = BomRouteImport.update({
+  id: '/bom',
+  path: '/bom',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CmtRoute = CmtRouteImport.update({
+  id: '/cmt',
+  path: '/cmt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComparisonRoute = ComparisonRouteImport.update({
+  id: '/comparison',
+  path: '/comparison',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CostingRoute = CostingRouteImport.update({
+  id: '/costing',
+  path: '/costing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FabricRoute = FabricRouteImport.update({
+  id: '/fabric',
+  path: '/fabric',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InquiriesRoute = InquiriesRouteImport.update({
+  id: '/inquiries',
+  path: '/inquiries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewCostingRoute = NewCostingRouteImport.update({
+  id: '/new-costing',
+  path: '/new-costing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrimsRoute = TrimsRouteImport.update({
+  id: '/trims',
+  path: '/trims',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VariantsRoute = VariantsRouteImport.update({
+  id: '/variants',
+  path: '/variants',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InquiriesIdRoute = InquiriesIdRouteImport.update({
+  id: '/inquiries_/$id',
+  path: '/inquiries/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/administration': typeof AdministrationRoute
+  '/analysis': typeof AnalysisRoute
+  '/approvals': typeof ApprovalsRoute
+  '/blocks': typeof BlocksRoute
+  '/bom': typeof BomRoute
+  '/cmt': typeof CmtRoute
+  '/comparison': typeof ComparisonRoute
+  '/costing': typeof CostingRoute
+  '/fabric': typeof FabricRoute
+  '/inquiries': typeof InquiriesRoute
+  '/new-costing': typeof NewCostingRoute
+  '/reports': typeof ReportsRoute
+  '/trims': typeof TrimsRoute
+  '/variants': typeof VariantsRoute
+  '/inquiries/$id': typeof InquiriesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/administration': typeof AdministrationRoute
+  '/analysis': typeof AnalysisRoute
+  '/approvals': typeof ApprovalsRoute
+  '/blocks': typeof BlocksRoute
+  '/bom': typeof BomRoute
+  '/cmt': typeof CmtRoute
+  '/comparison': typeof ComparisonRoute
+  '/costing': typeof CostingRoute
+  '/fabric': typeof FabricRoute
+  '/inquiries': typeof InquiriesRoute
+  '/new-costing': typeof NewCostingRoute
+  '/reports': typeof ReportsRoute
+  '/trims': typeof TrimsRoute
+  '/variants': typeof VariantsRoute
+  '/inquiries/$id': typeof InquiriesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/administration': typeof AdministrationRoute
+  '/analysis': typeof AnalysisRoute
+  '/approvals': typeof ApprovalsRoute
+  '/blocks': typeof BlocksRoute
+  '/bom': typeof BomRoute
+  '/cmt': typeof CmtRoute
+  '/comparison': typeof ComparisonRoute
+  '/costing': typeof CostingRoute
+  '/fabric': typeof FabricRoute
+  '/inquiries': typeof InquiriesRoute
+  '/new-costing': typeof NewCostingRoute
+  '/reports': typeof ReportsRoute
+  '/trims': typeof TrimsRoute
+  '/variants': typeof VariantsRoute
+  '/inquiries_/$id': typeof InquiriesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/administration'
+    | '/analysis'
+    | '/approvals'
+    | '/blocks'
+    | '/bom'
+    | '/cmt'
+    | '/comparison'
+    | '/costing'
+    | '/fabric'
+    | '/inquiries'
+    | '/new-costing'
+    | '/reports'
+    | '/trims'
+    | '/variants'
+    | '/inquiries/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/administration'
+    | '/analysis'
+    | '/approvals'
+    | '/blocks'
+    | '/bom'
+    | '/cmt'
+    | '/comparison'
+    | '/costing'
+    | '/fabric'
+    | '/inquiries'
+    | '/new-costing'
+    | '/reports'
+    | '/trims'
+    | '/variants'
+    | '/inquiries/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/administration'
+    | '/analysis'
+    | '/approvals'
+    | '/blocks'
+    | '/bom'
+    | '/cmt'
+    | '/comparison'
+    | '/costing'
+    | '/fabric'
+    | '/inquiries'
+    | '/new-costing'
+    | '/reports'
+    | '/trims'
+    | '/variants'
+    | '/inquiries_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdministrationRoute: typeof AdministrationRoute
+  AnalysisRoute: typeof AnalysisRoute
+  ApprovalsRoute: typeof ApprovalsRoute
+  BlocksRoute: typeof BlocksRoute
+  BomRoute: typeof BomRoute
+  CmtRoute: typeof CmtRoute
+  ComparisonRoute: typeof ComparisonRoute
+  CostingRoute: typeof CostingRoute
+  FabricRoute: typeof FabricRoute
+  InquiriesRoute: typeof InquiriesRoute
+  NewCostingRoute: typeof NewCostingRoute
+  ReportsRoute: typeof ReportsRoute
+  TrimsRoute: typeof TrimsRoute
+  VariantsRoute: typeof VariantsRoute
+  InquiriesIdRoute: typeof InquiriesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +247,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/administration': {
+      id: '/administration'
+      path: '/administration'
+      fullPath: '/administration'
+      preLoaderRoute: typeof AdministrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analysis': {
+      id: '/analysis'
+      path: '/analysis'
+      fullPath: '/analysis'
+      preLoaderRoute: typeof AnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/approvals': {
+      id: '/approvals'
+      path: '/approvals'
+      fullPath: '/approvals'
+      preLoaderRoute: typeof ApprovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blocks': {
+      id: '/blocks'
+      path: '/blocks'
+      fullPath: '/blocks'
+      preLoaderRoute: typeof BlocksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bom': {
+      id: '/bom'
+      path: '/bom'
+      fullPath: '/bom'
+      preLoaderRoute: typeof BomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cmt': {
+      id: '/cmt'
+      path: '/cmt'
+      fullPath: '/cmt'
+      preLoaderRoute: typeof CmtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comparison': {
+      id: '/comparison'
+      path: '/comparison'
+      fullPath: '/comparison'
+      preLoaderRoute: typeof ComparisonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/costing': {
+      id: '/costing'
+      path: '/costing'
+      fullPath: '/costing'
+      preLoaderRoute: typeof CostingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fabric': {
+      id: '/fabric'
+      path: '/fabric'
+      fullPath: '/fabric'
+      preLoaderRoute: typeof FabricRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inquiries': {
+      id: '/inquiries'
+      path: '/inquiries'
+      fullPath: '/inquiries'
+      preLoaderRoute: typeof InquiriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new-costing': {
+      id: '/new-costing'
+      path: '/new-costing'
+      fullPath: '/new-costing'
+      preLoaderRoute: typeof NewCostingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trims': {
+      id: '/trims'
+      path: '/trims'
+      fullPath: '/trims'
+      preLoaderRoute: typeof TrimsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/variants': {
+      id: '/variants'
+      path: '/variants'
+      fullPath: '/variants'
+      preLoaderRoute: typeof VariantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inquiries_/$id': {
+      id: '/inquiries_/$id'
+      path: '/inquiries/$id'
+      fullPath: '/inquiries/$id'
+      preLoaderRoute: typeof InquiriesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdministrationRoute: AdministrationRoute,
+  AnalysisRoute: AnalysisRoute,
+  ApprovalsRoute: ApprovalsRoute,
+  BlocksRoute: BlocksRoute,
+  BomRoute: BomRoute,
+  CmtRoute: CmtRoute,
+  ComparisonRoute: ComparisonRoute,
+  CostingRoute: CostingRoute,
+  FabricRoute: FabricRoute,
+  InquiriesRoute: InquiriesRoute,
+  NewCostingRoute: NewCostingRoute,
+  ReportsRoute: ReportsRoute,
+  TrimsRoute: TrimsRoute,
+  VariantsRoute: VariantsRoute,
+  InquiriesIdRoute: InquiriesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
