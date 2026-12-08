@@ -727,7 +727,7 @@ td {
   padding: 12px 0;
 }
 /* Products tab: on a full-height window the page itself does not scroll — only the selected product card does */
-@media (min-width: 761px) and (min-height: 640px) {
+@media (min-width: 761px) {
   .page-content:has(.products-workspace) {
     height: calc(100vh - 66px);
     height: calc(100dvh - 66px);
@@ -782,24 +782,6 @@ td {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-  }
-  .products-list-body::-webkit-scrollbar,
-  .products-detail-body::-webkit-scrollbar {
-    width: 10px;
-  }
-  .products-list-body::-webkit-scrollbar-track,
-  .products-detail-body::-webkit-scrollbar-track {
-    background: var(--muted);
-    border-radius: 6px;
-  }
-  .products-list-body::-webkit-scrollbar-thumb,
-  .products-detail-body::-webkit-scrollbar-thumb {
-    background: var(--muted-foreground);
-    border-radius: 6px;
-  }
-  .products-list-body::-webkit-scrollbar-thumb:hover,
-  .products-detail-body::-webkit-scrollbar-thumb:hover {
-    background: var(--foreground);
   }
 }
 .form-grid {
@@ -1361,5 +1343,16 @@ td {
   * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* Short windows: keep the product card usable (own scroll) and let the page move only enough to reveal it */
+@media (min-width: 761px) and (max-height: 639px) {
+  .page-content:has(.products-workspace) {
+    overflow-y: auto;
+  }
+  .products-grid {
+    flex: 0 0 auto;
+    height: max(360px, calc(100dvh - 120px));
   }
 }
