@@ -67,10 +67,13 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
               New Costing
             </Link>
           )}
+          {/* Hidden from the UI: the Tech pack tab inside an inquiry shows the same
+              screen. Keep the route at /analysis for old links.
           <Link to="/analysis" className="nav-item">
             <ScanLine />
             Tech Pack Analysis
           </Link>
+          */}
           <div className="nav-section">Costing & masters</div>
           <Link to="/blocks" className="nav-item">
             <Layers />
