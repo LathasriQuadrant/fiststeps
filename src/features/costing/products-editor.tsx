@@ -29,7 +29,7 @@ export function ProductsEditor({
   const values = current ? productValues(current, analysis.productEdits[current.product_id]) : {};
   const images = (current?.product_images ?? []).filter((i) => i.url);
   return (
-    <>
+    <div className="products-workspace">
       <Heading title="Individual products" description={`${products.length} garment types`}>
         <Button variant="outline" size="sm" disabled={!canEdit} onClick={onAdd}>
           <Plus />
@@ -44,9 +44,9 @@ export function ProductsEditor({
           Save & Continue
         </Button>
       </Heading>
-      <div className="grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-4 items-start">
-        <Panel title="Product list">
-          <div className="panel-body space-y-2">
+      <div className="products-grid grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-4 items-start">
+        <Panel title="Product list" className="products-list">
+          <div className="panel-body products-list-body space-y-2">
             {products.map((p, index) => {
               const v = productValues(p, analysis.productEdits[p.product_id]);
               const image = p.product_images?.find((i) => i.url);
@@ -81,6 +81,7 @@ export function ProductsEditor({
         </Panel>
         {current && (
           <Panel
+            className="products-detail"
             title={values["product_name"] || "Product identification"}
             action={
               <Button
@@ -95,7 +96,7 @@ export function ProductsEditor({
               </Button>
             }
           >
-            <div className="panel-body">
+            <div className="panel-body products-detail-body">
               {images.length ? (
                 <div className="flex flex-wrap gap-3 mb-5">
                   {images.map((image, index) => (
@@ -163,6 +164,6 @@ export function ProductsEditor({
           </Panel>
         )}
       </div>
-    </>
+    </div>
   );
 }

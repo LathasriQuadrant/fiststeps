@@ -726,6 +726,82 @@ td {
   margin-top: 24px;
   padding: 12px 0;
 }
+/* Products tab: on a full-height window the page itself does not scroll — only the selected product card does */
+@media (min-width: 761px) and (min-height: 640px) {
+  .page-content:has(.products-workspace) {
+    height: calc(100vh - 66px);
+    height: calc(100dvh - 66px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: 18px;
+  }
+  .page-content:has(.products-workspace) > .note,
+  .page-content:has(.products-workspace) > .tabs-row,
+  .page-content:has(.products-workspace) > .page-heading {
+    flex-shrink: 0;
+  }
+  .page-content:has(.products-workspace) > .page-heading {
+    margin-bottom: 14px;
+  }
+  .page-content:has(.products-workspace) > .tabs-row {
+    margin-bottom: 14px;
+  }
+  .page-content:has(.products-workspace) > .page-footer {
+    display: none;
+  }
+  .products-workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .products-workspace > .page-heading {
+    flex-shrink: 0;
+    margin-bottom: 14px;
+  }
+  .products-grid {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .products-list,
+  .products-detail {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .products-list > .panel-heading,
+  .products-detail > .panel-heading {
+    flex-shrink: 0;
+    padding: 13px 18px;
+  }
+  .products-list-body,
+  .products-detail-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .products-list-body::-webkit-scrollbar,
+  .products-detail-body::-webkit-scrollbar {
+    width: 10px;
+  }
+  .products-list-body::-webkit-scrollbar-track,
+  .products-detail-body::-webkit-scrollbar-track {
+    background: var(--muted);
+    border-radius: 6px;
+  }
+  .products-list-body::-webkit-scrollbar-thumb,
+  .products-detail-body::-webkit-scrollbar-thumb {
+    background: var(--muted-foreground);
+    border-radius: 6px;
+  }
+  .products-list-body::-webkit-scrollbar-thumb:hover,
+  .products-detail-body::-webkit-scrollbar-thumb:hover {
+    background: var(--foreground);
+  }
+}
 .form-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
