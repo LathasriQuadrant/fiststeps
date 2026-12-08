@@ -37,3 +37,4 @@ use the editor.
 - Keep costing formulas and mock reference records in the browser-safe costing model, separate from views, so all screens calculate from the same inputs.
 - Use TanStack file routes for each content screen and reuse the inquiry workflow across costing views to preserve connected navigation and state.
 - Generate demo Excel and PDF exports on demand in the browser; approved customer templates and FX rules are not yet defined.
+- Tech pack analysis is the one real integration: the browser posts files (multipart field `files`) to `${VITE_TECHPACK_API_URL ?? http://127.0.0.1:8000}/api/v1/tech-packs/analyze` via techpack-api.ts; the backend holds the Claude key. Product attribute fields follow the client's Development Tech Pack Analysis Checklist only; all other modules stay on demo data.

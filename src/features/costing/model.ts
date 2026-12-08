@@ -72,6 +72,7 @@ export interface Inquiry {
   documents: { name: string; url: string; type: string }[];
   products: Product[];
   analyzed: boolean;
+  analysis?: import("./techpack-api").TechPackAnalysis;
   shade: Shade;
   materials: Material[];
   operations: Operation[];

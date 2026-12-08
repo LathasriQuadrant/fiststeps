@@ -22,12 +22,21 @@ import {
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Shell, Heading, Panel, Badge } from "./shell";
 import { useDemo } from "./store";
+import { AnalysisResults } from "./analysis-results";
+import {
+  analyzeTechPack,
+  mediaUrl,
+  packFields,
+  productValues,
+  type TechPackAnalysis,
+} from "./techpack-api";
 import {
   blocks,
   blockBOM,
@@ -57,8 +66,9 @@ export function Workspace({ title, tab = 0 }: { title: string; tab?: number }) {
   const [id, setId] = useState(
     inquiries.find((i) => user.customers.includes(i.customer))?.id ?? "",
   );
-  const inquiry = inquiries.find((i) => i.id === id && user.customers.includes(i.customer))
-    ?? inquiries.find((i) => user.customers.includes(i.customer));
+  const inquiry =
+    inquiries.find((i) => i.id === id && user.customers.includes(i.customer)) ??
+    inquiries.find((i) => user.customers.includes(i.customer));
   return (
     <Shell title={title}>
       <Heading title={title} description="Connected to your inquiry and product costing.">
@@ -126,7 +136,6 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
   const [docIndex, setDocIndex] = useState(0);
   const [zoom, setZoom] = useState(100);
   const [page, setPage] = useState(1);
-  const [progress, setProgress] = useState(0);
   const [processing, setProcessing] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [draft, setDraft] = useState<Inquiry>(structuredClone(inquiry));
@@ -147,26 +156,7 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
     setDocIndex(0);
   }, [inquiry]);
   useEffect(() => setTab(initialTab), [initialTab]);
-  useEffect(() => {
-    if (!processing) return;
-    const timer = setInterval(() => setProgress((p) => Math.min(100, p + 10)), 180);
-    return () => clearInterval(timer);
-  }, [processing]);
-  useEffect(() => {
-    if (!processing || progress < 100) return;
-    setProcessing(false);
-    const sample = samples[inquiry.customer as keyof typeof samples];
-    const recognized = inquiry.documents.some((d) => /1X528810|GULLI|SANTAROMPER/i.test(d.name));
-    const products = inquiry.products.length
-      ? inquiry.products
-      : recognized && sample
-        ? sample.products.map((p) => ({ ...p, reviewed: false }))
-        : [];
-    update(inquiry.id, { analyzed: true, products }, "Simulated tech pack analysis");
-    toast.success(
-      products.length ? "Analysis ready for Maker review" : "Manual product entry required",
-    );
-  }, [progress, processing]);
+  const [apiError, setApiError] = useState("");
   const cost = calculate(inquiry, rates);
   const newCost = calculate(draft, rates);
   const canEdit =
@@ -178,7 +168,7 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
     inquiry.products.every((p) => p.reviewed) &&
     inquiry.packQty === inquiry.products.reduce((s, p) => s + p.quantity, 0);
   const hasBlocks = inquiry.products.length > 0 && inquiry.products.every((p) => p.block);
-  function analyze() {
+  async function analyze() {
     if (!canEdit) {
       toast.error("Only an editable Maker inquiry can be analyzed.");
       return;
@@ -187,8 +177,69 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
       toast.error("Upload a tech pack first.");
       return;
     }
-    setProgress(0);
+    setApiError("");
     setProcessing(true);
+    try {
+      const files = await Promise.all(
+        inquiry.documents.map(async (d) => {
+          const blob = await (await fetch(d.url)).blob();
+          return new File([blob], d.name, { type: blob.type });
+        }),
+      );
+      const response = await analyzeTechPack(files);
+      update(
+        inquiry.id,
+        { analysis: { response, packEdits: {}, productEdits: {} }, analyzed: true },
+        "Tech pack analyzed",
+      );
+      toast.success(`${response.product_identifications.length} products identified`);
+    } catch (e) {
+      setApiError(e instanceof Error ? e.message : "Analysis failed");
+      toast.error("Tech pack analysis failed");
+    } finally {
+      setProcessing(false);
+    }
+  }
+  function saveAnalysis(a: TechPackAnalysis, proceed: boolean) {
+    const pv = (k: string) =>
+      a.packEdits[k] ??
+      packFields.find((f) => f.key === k)?.get(a.response.pack_configuration) ??
+      "";
+    const products: Product[] = a.response.product_identifications.map((p, i) => {
+      const v = productValues(p, a.productEdits[p.product_id]);
+      const prev = inquiry.products.find((x) => x.id === p.product_id);
+      return {
+        id: p.product_id,
+        name: v["product_name"] ?? "",
+        category: v["category"] ?? "",
+        quantity: Number(v["quantity_in_pack"]) || 1,
+        image: mediaUrl(p.product_images?.find((im) => im.url)?.url),
+        confidence: 0,
+        page: p.product_images?.[0]?.page_number ?? i + 1,
+        composition: v["composition"] ?? "",
+        construction: v["fabric_construction"] ?? "",
+        gsm: Number(v["gsm"]) || 0,
+        opening: v["opening"] ?? "",
+        print: v["pp_technique"] || v["aop_technique"] || "",
+        finish: v["finishes"] ?? "",
+        block: prev?.block ?? "",
+        reviewed: false,
+      };
+    });
+    update(
+      inquiry.id,
+      {
+        analysis: a,
+        pack: pv("pack_type") || inquiry.pack,
+        packQty: Number(pv("pack_quantity")) || products.reduce((s, p) => s + p.quantity, 0),
+        season: pv("season"),
+        style: pv("style_number") || inquiry.style,
+        products,
+      },
+      "Analysis reviewed by Maker",
+    );
+    toast.success("Analysis saved");
+    if (proceed) setTab(1);
   }
   function selectBlock(id: string) {
     if (!selectedProduct) return;
@@ -480,7 +531,7 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
           </Panel>
           <Panel
             title="AI-assisted analysis"
-            subtitle="Simulated extraction · supplied reference dataset"
+            subtitle="Tech Pack Analysis service"
             action={<Badge status={inquiry.analyzed ? "Ready for review" : "Draft"} />}
           >
             <div className="panel-body">
@@ -489,126 +540,130 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
                 Analysis suggestions require Maker confirmation.
               </div>
               {processing ? (
-                <>
-                  <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${progress}%` }} />
-                  </div>
-                  <p className="text-xs text-primary">
-                    {
-                      [
-                        "Document validation",
-                        "Text extraction",
-                        "Image preparation",
-                        "Pack identification",
-                        "Product identification",
-                        "Data validation",
-                        "Ready for review",
-                      ][Math.min(6, Math.floor(progress / 15))]
-                    }{" "}
-                    · {progress}%
-                  </p>
-                </>
+                <div className="flex items-center gap-2 text-xs text-primary" role="status">
+                  <Loader2 size={16} className="animate-spin" />
+                  Analysing tech pack… this can take a minute.
+                </div>
               ) : (
                 <Button onClick={analyze} disabled={!canEdit}>
                   <Sparkles />
-                  {inquiry.analyzed ? "Re-analyse tech pack" : "Analyse tech pack"}
+                  {apiError
+                    ? "Retry analysis"
+                    : inquiry.analyzed
+                      ? "Re-analyse tech pack"
+                      : "Analyse tech pack"}
                 </Button>
               )}
-              <h3 className="text-sm font-semibold mt-7 mb-4">Pack configuration</h3>
-              <div className="form-grid grid-cols-2">
-                <Field label="Pack type">
-                  <select
-                    disabled={!canEdit}
-                    value={draft.pack}
-                    onChange={(e) => setDraft({ ...draft, pack: e.target.value })}
-                  >
-                    {[
-                      "Single Garment Pack",
-                      "2pk Bodysuit",
-                      "3pk Bodysuit",
-                      "5pk Bodysuit",
-                      "5pk Sleepsuit",
-                      "2-Piece Set",
-                      "3-Piece Set",
-                      "Gift Set",
-                      "Multipack",
-                      "Layette Set",
-                      "Nightwear Set",
-                      "Other",
-                    ].map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Pack quantity">
-                  <input
-                    type="number"
-                    min="1"
-                    disabled={!canEdit}
-                    value={draft.packQty}
-                    onChange={(e) => setDraft({ ...draft, packQty: Number(e.target.value) })}
-                  />
-                </Field>
-                <Field label="Customer">
-                  <input value={inquiry.customer} readOnly />
-                </Field>
-                <Field label="Season">
-                  <input
-                    value={draft.season}
-                    disabled={!canEdit}
-                    onChange={(e) => setDraft({ ...draft, season: e.target.value })}
-                  />
-                </Field>
-                <Field label="Style number">
-                  <input
-                    value={draft.style}
-                    disabled={!canEdit}
-                    onChange={(e) => setDraft({ ...draft, style: e.target.value })}
-                  />
-                </Field>
-                <Field label="Source evidence">
-                  <input value="Design sheet · page 1" readOnly />
-                </Field>
-              </div>
-              {inquiry.analyzed && (
-                <div className="summary-line">
-                  <span>{inquiry.products.length} products identified</span>
-                  <Badge status={inquiry.products.length ? "High" : "Needs Review"} />
-                </div>
+              {apiError && !processing && <div className="note warning mt-4">{apiError}</div>}
+              {inquiry.analysis ? (
+                <AnalysisResults
+                  key={JSON.stringify(
+                    inquiry.analysis.response.document ??
+                      inquiry.analysis.response.pack_configuration.pack_id,
+                  )}
+                  analysis={inquiry.analysis}
+                  canEdit={canEdit}
+                  onSave={saveAnalysis}
+                />
+              ) : (
+                <>
+                  <h3 className="text-sm font-semibold mt-7 mb-4">Pack configuration</h3>
+                  <div className="form-grid grid-cols-2">
+                    <Field label="Pack type">
+                      <select
+                        disabled={!canEdit}
+                        value={draft.pack}
+                        onChange={(e) => setDraft({ ...draft, pack: e.target.value })}
+                      >
+                        {[
+                          "Single Garment Pack",
+                          "2pk Bodysuit",
+                          "3pk Bodysuit",
+                          "5pk Bodysuit",
+                          "5pk Sleepsuit",
+                          "2-Piece Set",
+                          "3-Piece Set",
+                          "Gift Set",
+                          "Multipack",
+                          "Layette Set",
+                          "Nightwear Set",
+                          "Other",
+                        ].map((v) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="Pack quantity">
+                      <input
+                        type="number"
+                        min="1"
+                        disabled={!canEdit}
+                        value={draft.packQty}
+                        onChange={(e) => setDraft({ ...draft, packQty: Number(e.target.value) })}
+                      />
+                    </Field>
+                    <Field label="Customer">
+                      <input value={inquiry.customer} readOnly />
+                    </Field>
+                    <Field label="Season">
+                      <input
+                        value={draft.season}
+                        disabled={!canEdit}
+                        onChange={(e) => setDraft({ ...draft, season: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Style number">
+                      <input
+                        value={draft.style}
+                        disabled={!canEdit}
+                        onChange={(e) => setDraft({ ...draft, style: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Source evidence">
+                      <input value="Design sheet · page 1" readOnly />
+                    </Field>
+                  </div>
+                  {inquiry.analyzed && (
+                    <div className="summary-line">
+                      <span>{inquiry.products.length} products identified</span>
+                      <Badge status={inquiry.products.length ? "High" : "Needs Review"} />
+                    </div>
+                  )}
+                  {inquiry.customer === "CARTERS" && (
+                    <div className="note warning mt-5">
+                      <Info size={15} />
+                      BS-2 composition differs: 60% BCI Cotton / 40% Polyester. Confirm against the
+                      source.
+                    </div>
+                  )}
+                  <div className="actions mt-6">
+                    <Button
+                      disabled={!canEdit || !inquiry.analyzed}
+                      onClick={() => {
+                        if (draft.packQty < 1 || !draft.style.trim()) {
+                          toast.error("Style and pack quantity are required");
+                          return;
+                        }
+                        update(
+                          inquiry.id,
+                          {
+                            pack: draft.pack,
+                            packQty: draft.packQty,
+                            season: draft.season,
+                            style: draft.style,
+                          },
+                          "Pack configuration reviewed",
+                        );
+                        setTab(1);
+                      }}
+                    >
+                      <Check />
+                      Review products
+                      <ArrowRight />
+                    </Button>
+                  </div>
+                </>
               )}
-              {inquiry.customer === "CARTERS" && (
-                <div className="note warning mt-5">
-                  <Info size={15} />
-                  BS-2 composition differs: 60% BCI Cotton / 40% Polyester. Confirm against the
-                  source.
-                </div>
-              )}
-              <div className="actions mt-6">
-                <Button
-                  disabled={!canEdit || !inquiry.analyzed}
-                  onClick={() => {
-                    if (draft.packQty < 1 || !draft.style.trim()) {
-                      toast.error("Style and pack quantity are required");
-                      return;
-                    }
-                    update(
-                      inquiry.id,
-                      {
-                        pack: draft.pack,
-                        packQty: draft.packQty,
-                        season: draft.season,
-                        style: draft.style,
-                      },
-                      "Pack configuration reviewed",
-                    );
-                    setTab(1);
-                  }}
-                >
-                  <Check />
-                  Review products
-                  <ArrowRight />
-                </Button>
-              </div>
             </div>
           </Panel>
         </div>
