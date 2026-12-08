@@ -9,14 +9,26 @@ import {
   X,
   Save,
   Sparkles,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useDemo } from "./store";
 import { Shell, Heading, Panel } from "./shell";
 import { samples, type Inquiry } from "./model";
+import { analyzeTechPack, type TechPackAnalysis } from "./techpack-api";
+import { analysisProducts, matchCustomer, nextFsbNumber } from "./product-analysis";
 export function NewInquiry() {
-  const { user, add } = useDemo();
+  const { user, add, inquiries } = useDemo();
+  const [fsb] = useState(() =>
+    nextFsbNumber(
+      inquiries.map((i) => i.fsb),
+      new Date().getFullYear(),
+    ),
+  );
+  const [analysis, setAnalysis] = useState<TechPackAnalysis | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const [apiError, setApiError] = useState("");
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [reference, setReference] = useState("");
@@ -24,7 +36,7 @@ export function NewInquiry() {
   const [sampleSize, setSampleSize] = useState("0–3M");
   const [gender, setGender] = useState("Unisex");
   const [category, setCategory] = useState("Bodysuit");
-  const [customer, setCustomer] = useState("CARTERS");
+  const [customer, setCustomer] = useState(user.customers[0] ?? "CARTERS");
   const [style, setStyle] = useState("");
   const [description, setDescription] = useState("");
   const [season, setSeason] = useState("SU27");
@@ -41,6 +53,7 @@ export function NewInquiry() {
     setPhase(s.phase);
     setFiles(s.documents);
     setSample(true);
+    setAnalysis(null);
     toast.success("Reference tech pack added");
   }
   function acceptFiles(items: FileList | null) {
@@ -65,22 +78,53 @@ export function NewInquiry() {
       ]);
     }
     setSample(false);
+    setAnalysis(null);
+  }
+  async function analyse() {
+    if (!files.length) {
+      toast.error("Upload a tech pack first.");
+      return;
+    }
+    setApiError("");
+    setProcessing(true);
+    try {
+      const list = await Promise.all(
+        files.map(async (d) => {
+          const blob = await (await fetch(d.url)).blob();
+          return new File([blob], d.name, { type: blob.type });
+        }),
+      );
+      const response = await analyzeTechPack(list);
+      const pack = response.pack_configuration;
+      const matched = matchCustomer(pack.customer, user.customers);
+      if (matched) setCustomer(matched);
+      if (pack.style_number) setStyle(pack.style_number);
+      if (pack.description) setDescription(pack.description);
+      if (pack.season) setSeason(pack.season);
+      if (pack.phase) setPhase(pack.phase);
+      setAnalysis({ response, packEdits: {}, productEdits: {} });
+      toast.success(`${response.product_identifications.length} products identified`);
+      setStep(2);
+    } catch (e) {
+      setApiError(e instanceof Error ? e.message : "Analysis failed");
+      toast.error("Tech pack analysis failed");
+    } finally {
+      setProcessing(false);
+    }
   }
   function save(draft: boolean) {
     if (!style || !description) {
       toast.error("Style number and description are required.");
-      setStep(1);
+      setStep(2);
       return;
     }
-    if (!draft && !files.length) {
-      toast.error("Add a tech pack before continuing.");
-      return;
-    }
-    const source = samples[customer as keyof typeof samples];
+    const source = samples[customer as keyof typeof samples] ?? Object.values(samples)[0];
     if (!source) return;
+    const pack = analysis?.response.pack_configuration;
     const inquiry: Inquiry = {
       ...structuredClone(source),
       id: `INQ-2026-${Date.now().toString().slice(-6)}`,
+      fsb,
       customer,
       style,
       description,
@@ -94,9 +138,16 @@ export function NewInquiry() {
       maker: user.name,
       status: draft ? "Draft" : "In Progress",
       inquiryStatus: "Draft",
-      analyzed: false,
+      analyzed: !!analysis || sample,
+      ...(analysis ? { analysis } : {}),
+      pack: pack?.pack_type ?? source.pack,
+      packQty: pack?.pack_quantity ?? source.packQty,
       documents: files,
-      products: sample ? source.products.map((p) => ({ ...p, reviewed: false })) : [],
+      products: analysis
+        ? analysisProducts(analysis, [])
+        : sample
+          ? source.products.map((p) => ({ ...p, reviewed: false }))
+          : [],
       materials: [],
       operations: [],
       version: 1,
@@ -107,16 +158,16 @@ export function NewInquiry() {
   return (
     <Shell title="New Costing">
       <Heading
-        title="Create a new inquiry"
-        description="Start with your customer and style information."
+        title="Create a new costing"
+        description={`Upload the tech pack first; costing details are read from it. Costing no. ${fsb}`}
       />
       <div className="workflow-strip">
         <span className="workflow-step" data-active={step === 1}>
-          <span className="step-number">1</span>Inquiry information
+          <span className="step-number">1</span>Tech pack upload
         </span>
         <ArrowRight size={13} />
         <span className="workflow-step" data-active={step === 2}>
-          <span className="step-number">2</span>Tech pack upload
+          <span className="step-number">2</span>Costing details
         </span>
         <ArrowRight size={13} />
         <span className="workflow-step">
@@ -130,10 +181,12 @@ export function NewInquiry() {
       ) : (
         <>
           <Panel
-            title={step === 1 ? "Inquiry information" : "Upload tech packs"}
+            title={step === 2 ? "Costing details" : "Upload tech packs"}
             subtitle={
-              step === 1
-                ? "Customer, season and product details"
+              step === 2
+                ? analysis
+                  ? "Filled from the tech pack analysis; correct anything that is wrong"
+                  : "Enter the customer, season and product details"
                 : "Customer documents and supporting files"
             }
             action={
@@ -144,15 +197,19 @@ export function NewInquiry() {
             }
           >
             <div className="panel-body">
-              {step === 1 ? (
+              {step === 2 ? (
                 <form
                   id="new-inquiry"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    setStep(2);
+                    save(false);
                   }}
                 >
                   <div className="form-grid">
+                    <label className="field">
+                      FSB costing number
+                      <input value={fsb} readOnly aria-label="FSB costing number" />
+                    </label>
                     <label className="field">
                       Customer *
                       <select value={customer} onChange={(e) => setCustomer(e.target.value)}>
@@ -181,6 +238,9 @@ export function NewInquiry() {
                     <label className="field">
                       Season
                       <select value={season} onChange={(e) => setSeason(e.target.value)}>
+                        {!["SU27", "AW26", "4 / 2026"].includes(season) && (
+                          <option>{season}</option>
+                        )}
                         <option>SU27</option>
                         <option>AW26</option>
                         <option>4 / 2026</option>
@@ -291,10 +351,16 @@ export function NewInquiry() {
                       </Button>
                     </div>
                   ))}
-                  <div className="note mt-5">
-                    Analysis is simulated using the supplied reference dataset. Unrecognized
-                    documents require manual product entry.
-                  </div>
+                  {apiError ? (
+                    <div className="note warning mt-5">
+                      {apiError} You can retry, or continue and enter the details manually.
+                    </div>
+                  ) : (
+                    <div className="note mt-5">
+                      Analyse the tech pack to fill in the costing details and products. Anything
+                      the analysis misses can be entered or added afterwards.
+                    </div>
+                  )}
                 </>
               )}
             </div>
@@ -303,6 +369,7 @@ export function NewInquiry() {
             <Button
               variant="outline"
               onClick={() => (step === 2 ? setStep(1) : navigate({ to: "/inquiries" }))}
+              disabled={processing}
             >
               <ArrowLeft />
               {step === 2 ? "Back" : "Cancel"}
@@ -312,16 +379,30 @@ export function NewInquiry() {
                 <Save />
                 Save draft
               </Button>
-              {step === 1 ? (
+              {step === 2 ? (
                 <Button type="submit" form="new-inquiry">
-                  Continue
+                  Create costing
                   <ArrowRight />
                 </Button>
               ) : (
-                <Button onClick={() => save(false)}>
-                  <Sparkles />
-                  Analyse tech pack
-                </Button>
+                <>
+                  {(apiError || sample) && (
+                    <Button variant="outline" onClick={() => setStep(2)} disabled={processing}>
+                      {sample ? "Continue" : "Enter manually"}
+                      <ArrowRight />
+                    </Button>
+                  )}
+                  {!sample && (
+                    <Button onClick={analyse} disabled={processing || !files.length}>
+                      {processing ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                      {processing
+                        ? "Analysing…"
+                        : apiError
+                          ? "Retry analysis"
+                          : "Analyse tech pack"}
+                    </Button>
+                  )}
+                </>
               )}
             </div>
           </div>

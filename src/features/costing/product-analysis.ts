@@ -89,3 +89,21 @@ export function analysisProducts(analysis: TechPackAnalysis, previous: Product[]
     };
   });
 }
+
+/** Next sequential FSB costing number for the year, e.g. FSB-2026-0004. */
+export function nextFsbNumber(existing: (string | undefined)[], year: number): string {
+  const prefix = `FSB-${year}-`;
+  const max = existing.reduce((m, f) => {
+    if (!f?.startsWith(prefix)) return m;
+    const n = Number(f.slice(prefix.length));
+    return Number.isFinite(n) && n > m ? n : m;
+  }, 0);
+  return `${prefix}${String(max + 1).padStart(4, "0")}`;
+}
+
+/** Match an extracted customer name to one the user may cost for. */
+export function matchCustomer(extracted: string | null | undefined, allowed: string[]): string {
+  const v = (extracted ?? "").trim().toUpperCase();
+  if (!v) return "";
+  return allowed.find((c) => v.includes(c.toUpperCase()) || c.toUpperCase().includes(v)) ?? "";
+}

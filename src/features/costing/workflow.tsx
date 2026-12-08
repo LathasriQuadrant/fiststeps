@@ -106,7 +106,7 @@ export function InquiryDetail({ id }: { id: string }) {
     <Shell title="Inquiry details">
       <Heading
         title={inquiry.description}
-        description={`${inquiry.id} · ${inquiry.customer} · ${inquiry.season} · ${inquiry.phase}`}
+        description={`${inquiry.fsb ? inquiry.fsb + " · " : ""}${inquiry.id} · ${inquiry.customer} · ${inquiry.season} · ${inquiry.phase}`}
       >
         <Badge status={inquiry.status} />
         <Button asChild variant="outline" size="sm">

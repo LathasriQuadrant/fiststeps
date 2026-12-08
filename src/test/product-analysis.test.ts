@@ -95,3 +95,19 @@ describe("Product identification review", () => {
     expect(mediaUrl("/__l5e/assets-v1/pj.png")).toBe("/__l5e/assets-v1/pj.png");
   });
 });
+
+import { matchCustomer, nextFsbNumber } from "@/features/costing/product-analysis";
+describe("New costing numbering", () => {
+  it("starts the FSB sequence at 0001", () => {
+    expect(nextFsbNumber([undefined], 2026)).toBe("FSB-2026-0001");
+  });
+  it("continues after the highest number for the year", () => {
+    expect(nextFsbNumber(["FSB-2026-0007", "FSB-2025-0099", "FSB-2026-0002"], 2026)).toBe(
+      "FSB-2026-0008",
+    );
+  });
+  it("matches an extracted customer to an assigned one", () => {
+    expect(matchCustomer("H&M Kids", ["CARTERS", "H&M"])).toBe("H&M");
+    expect(matchCustomer("Unknown", ["CARTERS"])).toBe("");
+  });
+});
