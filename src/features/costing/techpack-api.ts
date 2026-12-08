@@ -85,6 +85,7 @@ export async function analyzeTechPack(files: File[], signal?: AbortSignal) {
 
 export function mediaUrl(url?: string | null) {
   if (!url) return "";
+  if (url.startsWith("/__l5e/")) return url;
   return /^(https?:|data:|blob:)/.test(url)
     ? url
     : `${TECHPACK_API_BASE}${url.startsWith("/") ? "" : "/"}${url}`;

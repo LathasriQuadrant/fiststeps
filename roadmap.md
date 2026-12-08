@@ -7,3 +7,10 @@
 - [x] Variants, cross-customer comparison, submission and checker review
 - [x] Reports, Excel/PDF export and configurable administration
 - [x] End-to-end checks, responsive checks and rule tests
+
+## Tech Pack and Products update
+
+- [x] Keep editable pack configuration and document preview in Tech Pack
+- [x] Move complete editable identification details and images to Products; allow blank manual products
+- [x] Save individual products and all products; retain saved changes between tabs
+- [x] Verify extraction, editing, manual entry and continuation (sample API response; live local service unavailable)

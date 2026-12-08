@@ -38,3 +38,4 @@ use the editor.
 - Use TanStack file routes for each content screen and reuse the inquiry workflow across costing views to preserve connected navigation and state.
 - Generate demo Excel and PDF exports on demand in the browser; approved customer templates and FX rules are not yet defined.
 - Tech pack analysis is the one real integration: the browser posts files (multipart field `files`) to `${VITE_TECHPACK_API_URL ?? http://127.0.0.1:8000}/api/v1/tech-packs/analyze` via techpack-api.ts; the backend holds the Claude key. Product attribute fields follow the client's Development Tech Pack Analysis Checklist only; all other modules stay on demo data.
+- Keep full product identification and blank manual additions in the shared inquiry analysis record; the Products editor uses checklist fields and isolated individual saves so corrections survive tab navigation without inventing missing extraction values.

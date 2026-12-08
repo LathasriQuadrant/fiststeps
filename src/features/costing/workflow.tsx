@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  CheckCheck,
   Sparkles,
   FileText,
   Download,
@@ -12,7 +11,6 @@ import {
   ZoomOut,
   Plus,
   Trash2,
-  PenLine,
   Layers,
   Info,
   Save,
@@ -30,13 +28,14 @@ import { toast } from "sonner";
 import { Shell, Heading, Panel, Badge } from "./shell";
 import { useDemo } from "./store";
 import { AnalysisResults } from "./analysis-results";
+import { ProductsEditor } from "./products-editor";
 import {
-  analyzeTechPack,
-  mediaUrl,
-  packFields,
-  productValues,
-  type TechPackAnalysis,
-} from "./techpack-api";
+  addBlankProduct,
+  analysisProducts,
+  inquiryAnalysis,
+  saveIndividualProduct,
+} from "./product-analysis";
+import { analyzeTechPack, packFields, type TechPackAnalysis } from "./techpack-api";
 import {
   blocks,
   blockBOM,
@@ -46,7 +45,6 @@ import {
   canApprove,
   samples,
   type Inquiry,
-  type Product,
   type Shade,
 } from "./model";
 import { exportCost } from "./export";
@@ -137,7 +135,10 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
   const [zoom, setZoom] = useState(100);
   const [page, setPage] = useState(1);
   const [processing, setProcessing] = useState(false);
-  const [editing, setEditing] = useState<Product | null>(null);
+  const [analysisDraft, setAnalysisDraft] = useState(() => inquiryAnalysis(inquiry));
+  const [identificationId, setIdentificationId] = useState(
+    analysisDraft.response.product_identifications[0]?.product_id ?? "",
+  );
   const [draft, setDraft] = useState<Inquiry>(structuredClone(inquiry));
   const [reason, setReason] = useState("");
   const [changeModal, setChangeModal] = useState(false);
@@ -155,6 +156,11 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
     setProductId(inquiry.products[0]?.id ?? "");
     setDocIndex(0);
   }, [inquiry]);
+  useEffect(() => {
+    const next = inquiryAnalysis(inquiry);
+    setAnalysisDraft(next);
+    setIdentificationId(next.response.product_identifications[0]?.product_id ?? "");
+  }, [inquiry.id]);
   useEffect(() => setTab(initialTab), [initialTab]);
   const [apiError, setApiError] = useState("");
   const cost = calculate(inquiry, rates);
@@ -187,11 +193,10 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
         }),
       );
       const response = await analyzeTechPack(files);
-      update(
-        inquiry.id,
-        { analysis: { response, packEdits: {}, productEdits: {} }, analyzed: true },
-        "Tech pack analyzed",
-      );
+      const extracted = { response, packEdits: {}, productEdits: {} };
+      setAnalysisDraft(extracted);
+      setIdentificationId(response.product_identifications[0]?.product_id ?? "");
+      update(inquiry.id, { analysis: extracted, analyzed: true }, "Tech pack analyzed");
       toast.success(`${response.product_identifications.length} products identified`);
     } catch (e) {
       setApiError(e instanceof Error ? e.message : "Analysis failed");
@@ -201,45 +206,90 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
     }
   }
   function saveAnalysis(a: TechPackAnalysis, proceed: boolean) {
+    if (!canEdit) return;
+    const saved = { ...inquiryAnalysis(inquiry), packEdits: a.packEdits };
     const pv = (k: string) =>
-      a.packEdits[k] ??
-      packFields.find((f) => f.key === k)?.get(a.response.pack_configuration) ??
+      saved.packEdits[k] ??
+      packFields.find((f) => f.key === k)?.get(saved.response.pack_configuration) ??
       "";
-    const products: Product[] = a.response.product_identifications.map((p, i) => {
-      const v = productValues(p, a.productEdits[p.product_id]);
-      const prev = inquiry.products.find((x) => x.id === p.product_id);
-      return {
-        id: p.product_id,
-        name: v["product_name"] ?? "",
-        category: v["category"] ?? "",
-        quantity: Number(v["quantity_in_pack"]) || 1,
-        image: mediaUrl(p.product_images?.find((im) => im.url)?.url),
-        confidence: 0,
-        page: p.product_images?.[0]?.page_number ?? i + 1,
-        composition: v["composition"] ?? "",
-        construction: v["fabric_construction"] ?? "",
-        gsm: Number(v["gsm"]) || 0,
-        opening: v["opening"] ?? "",
-        print: v["pp_technique"] || v["aop_technique"] || "",
-        finish: v["finishes"] ?? "",
-        block: prev?.block ?? "",
-        reviewed: false,
-      };
-    });
     update(
       inquiry.id,
       {
-        analysis: a,
-        pack: pv("pack_type") || inquiry.pack,
-        packQty: Number(pv("pack_quantity")) || products.reduce((s, p) => s + p.quantity, 0),
+        analysis: saved,
+        pack: pv("pack_type"),
+        packQty: Number(pv("pack_quantity")) || 0,
         season: pv("season"),
-        style: pv("style_number") || inquiry.style,
-        products,
+        style: pv("style_number"),
       },
-      "Analysis reviewed by Maker",
+      "Pack configuration reviewed",
     );
-    toast.success("Analysis saved");
+    toast.success("Pack configuration saved");
     if (proceed) setTab(1);
+  }
+  function saveProducts(id?: string, proceed = false) {
+    if (!canEdit) return;
+    const saved = inquiryAnalysis(inquiry);
+    const next = id
+      ? saveIndividualProduct(saved, analysisDraft, id)
+      : { ...analysisDraft, packEdits: saved.packEdits };
+    const products = analysisProducts(next, inquiry.products);
+    if (
+      proceed &&
+      (products.some((p) => p.quantity < 1) ||
+        products.reduce((sum, p) => sum + p.quantity, 0) !== inquiry.packQty)
+    ) {
+      toast.error("Product quantities must match the pack quantity.");
+      return;
+    }
+    update(
+      inquiry.id,
+      {
+        analysis: next,
+        products: proceed ? products.map((p) => ({ ...p, reviewed: true })) : products,
+      },
+      id ? "Product attributes corrected" : "Product details saved",
+    );
+    toast.success(id ? "Product information saved" : "Product details saved");
+    if (proceed) setTab(2);
+  }
+  function addProduct() {
+    if (!canEdit) return;
+    const id = crypto.randomUUID();
+    setAnalysisDraft(addBlankProduct(analysisDraft, id));
+    setIdentificationId(id);
+    setTab(1);
+  }
+  function removeProduct(id: string) {
+    if (
+      !canEdit ||
+      !window.confirm(
+        "Remove this product from the pack? Pack quantity must be corrected separately.",
+      )
+    )
+      return;
+    const saved = inquiryAnalysis(inquiry);
+    const withoutProduct = (a: TechPackAnalysis): TechPackAnalysis => {
+      const productEdits = { ...a.productEdits };
+      delete productEdits[id];
+      return {
+        ...a,
+        productEdits,
+        response: {
+          ...a.response,
+          product_identifications: a.response.product_identifications.filter(
+            (p) => p.product_id !== id,
+          ),
+        },
+      };
+    };
+    setAnalysisDraft(withoutProduct(analysisDraft));
+    const next = withoutProduct(saved);
+    update(
+      inquiry.id,
+      { analysis: next, products: analysisProducts(next, inquiry.products) },
+      "Product removed",
+    );
+    toast.success("Product removed");
   }
   function selectBlock(id: string) {
     if (!selectedProduct) return;
@@ -301,38 +351,6 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
     setChangeModal(false);
     setReason("");
     toast.success("Cost changes saved with traceability");
-  }
-  function saveProduct() {
-    if (!editing || !editing.name.trim() || editing.quantity < 1 || editing.gsm < 1) {
-      toast.error("Name, quantity and GSM are required.");
-      return;
-    }
-    const exists = inquiry.products.some((p) => p.id === editing.id);
-    const products = exists
-      ? inquiry.products.map((p) => (p.id === editing.id ? editing : p))
-      : [...inquiry.products, editing];
-    update(inquiry.id, { products }, "Product attributes corrected");
-    setEditing(null);
-    toast.success("Product information saved");
-  }
-  function addProduct() {
-    setEditing({
-      id: crypto.randomUUID(),
-      name: "New product",
-      category: "Bodysuit",
-      quantity: 1,
-      image: inquiry.image,
-      confidence: 0,
-      page: 1,
-      composition: "100% Cotton",
-      construction: "1x1 Rib",
-      gsm: 190,
-      opening: "Shoulder Opening",
-      print: "None",
-      finish: "None",
-      block: "",
-      reviewed: false,
-    });
   }
   function clone() {
     if (!variantName.trim()) {
@@ -557,13 +575,12 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
               {apiError && !processing && <div className="note warning mt-4">{apiError}</div>}
               {inquiry.analysis ? (
                 <AnalysisResults
-                  key={JSON.stringify(
-                    inquiry.analysis.response.document ??
-                      inquiry.analysis.response.pack_configuration.pack_id,
-                  )}
-                  analysis={inquiry.analysis}
+                  analysis={analysisDraft}
                   canEdit={canEdit}
+                  onChange={setAnalysisDraft}
                   onSave={saveAnalysis}
+                  onProducts={() => setTab(1)}
+                  onAdd={addProduct}
                 />
               ) : (
                 <>
@@ -638,7 +655,7 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
                   )}
                   <div className="actions mt-6">
                     <Button
-                      disabled={!canEdit || !inquiry.analyzed}
+                      disabled={!canEdit}
                       onClick={() => {
                         if (draft.packQty < 1 || !draft.style.trim()) {
                           toast.error("Style and pack quantity are required");
@@ -661,6 +678,10 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
                       Review products
                       <ArrowRight />
                     </Button>
+                    <Button variant="outline" disabled={!canEdit} onClick={addProduct}>
+                      <Plus />
+                      Add product
+                    </Button>
                   </div>
                 </>
               )}
@@ -669,92 +690,17 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
         </div>
       )}
       {tab === 1 && (
-        <>
-          <Heading
-            title="Individual products"
-            description={`${inquiry.products.length} garment types · ${inquiry.products.reduce((s, p) => s + p.quantity, 0)} total pieces`}
-          >
-            <Button variant="outline" size="sm" disabled={!canEdit} onClick={addProduct}>
-              <Plus />
-              Add product
-            </Button>
-            <Button
-              size="sm"
-              disabled={!canEdit || !inquiry.analyzed || !inquiry.products.length}
-              onClick={() => {
-                if (inquiry.products.reduce((s, p) => s + p.quantity, 0) !== inquiry.packQty) {
-                  toast.error("Product quantities must match the pack quantity.");
-                  return;
-                }
-                update(
-                  inquiry.id,
-                  { products: inquiry.products.map((p) => ({ ...p, reviewed: true })) },
-                  "Maker confirmed products",
-                );
-                toast.success("Product review complete");
-                setTab(2);
-              }}
-            >
-              <CheckCheck />
-              Confirm all products
-            </Button>
-          </Heading>
-          {!allReviewed && (
-            <div className="note warning">
-              Maker review required. Confirm product types, quantities, fabrics and construction
-              before block matching.
-            </div>
-          )}
-          <div className="product-grid">
-            {inquiry.products.map((p) => (
-              <article className="product-card" key={p.id}>
-                <div className="product-image">
-                  <img src={p.image} alt={p.name} />
-                </div>
-                <div className="product-card-body">
-                  <div className="product-meta">
-                    <h3>{p.name}</h3>
-                    <Badge status={p.reviewed ? "Reviewed" : "Needs Review"} />
-                  </div>
-                  <p>
-                    {p.category} · Qty {p.quantity} · Source page {p.page}
-                  </p>
-                  <p>
-                    {p.composition} · {p.construction} · {p.gsm} GSM
-                  </p>
-                  <div className="product-meta">
-                    <span className="text-[10px] text-success">
-                      {p.confidence}% · {confidenceLevel(p.confidence)} confidence
-                    </span>
-                    <div className="actions">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Edit ${p.name}`}
-                        disabled={!canEdit}
-                        onClick={() => setEditing({ ...p })}
-                      >
-                        <PenLine size={14} />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Remove ${p.name}`}
-                        disabled={!canEdit}
-                        onClick={() => setEditing({ ...p, name: "", quantity: 0 })}
-                      >
-                        <Trash2 size={14} />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-          {!inquiry.products.length && (
-            <div className="empty-state">No products recognized. Add products manually.</div>
-          )}
-        </>
+        <ProductsEditor
+          analysis={analysisDraft}
+          selected={identificationId}
+          canEdit={canEdit}
+          onSelect={setIdentificationId}
+          onChange={setAnalysisDraft}
+          onAdd={addProduct}
+          onSave={saveProducts}
+          onContinue={() => saveProducts(undefined, true)}
+          onRemove={removeProduct}
+        />
       )}
       {tab === 2 && (
         <>
@@ -1410,199 +1356,6 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
           <ArrowRight />
         </Button>
       </div>
-      <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogTitle>
-            {editing?.quantity === 0 ? "Remove product" : "Product data review"}
-          </DialogTitle>
-          <DialogDescription>
-            Review source attributes and complete missing information.
-          </DialogDescription>
-          {editing && editing.quantity === 0 ? (
-            <>
-              <p className="text-sm">
-                Remove this product from the pack? Pack quantity must be corrected separately.
-              </p>
-              <Button
-                variant="destructive"
-                onClick={() => {
-                  update(
-                    inquiry.id,
-                    { products: inquiry.products.filter((p) => p.id !== editing.id) },
-                    "Product removed",
-                  );
-                  setEditing(null);
-                }}
-              >
-                Remove product
-              </Button>
-            </>
-          ) : (
-            editing && (
-              <>
-                <div className="modal-body form-grid grid-cols-2">
-                  <Field label="Product name">
-                    <input
-                      value={editing.name}
-                      onChange={(e) =>
-                        setEditing({ ...editing, name: e.target.value, reviewed: false })
-                      }
-                    />
-                  </Field>
-                  <Field label="Product category">
-                    <select
-                      value={editing.category}
-                      onChange={(e) =>
-                        setEditing({
-                          ...editing,
-                          category: e.target.value,
-                          block: "",
-                          reviewed: false,
-                        })
-                      }
-                    >
-                      {[
-                        "Bodysuit",
-                        "Sleepsuit",
-                        "Romper",
-                        "T-Shirt",
-                        "Polo Shirt",
-                        "Legging",
-                        "Jogger",
-                        "Short",
-                        "Dress",
-                        "Sweatshirt",
-                        "Hoodie",
-                        "Bib",
-                        "Hat",
-                        "Mittens",
-                        "Other",
-                      ].map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Quantity">
-                    <input
-                      type="number"
-                      min="1"
-                      value={editing.quantity}
-                      onChange={(e) =>
-                        setEditing({
-                          ...editing,
-                          quantity: Number(e.target.value),
-                          reviewed: false,
-                        })
-                      }
-                    />
-                  </Field>
-                  <Field label="Fabric composition">
-                    <input
-                      value={editing.composition}
-                      onChange={(e) =>
-                        setEditing({ ...editing, composition: e.target.value, reviewed: false })
-                      }
-                    />
-                  </Field>
-                  <Field label="Construction">
-                    <select
-                      value={editing.construction}
-                      onChange={(e) =>
-                        setEditing({ ...editing, construction: e.target.value, reviewed: false })
-                      }
-                    >
-                      {["Interlock", "Single Jersey", "1x1 Rib", "4x2 Rib", "Fleece", "Other"].map(
-                        (v) => (
-                          <option key={v}>{v}</option>
-                        ),
-                      )}
-                    </select>
-                  </Field>
-                  <Field label="GSM">
-                    <input
-                      type="number"
-                      min="1"
-                      value={editing.gsm}
-                      onChange={(e) =>
-                        setEditing({ ...editing, gsm: Number(e.target.value), reviewed: false })
-                      }
-                    />
-                  </Field>
-                  <Field label="Opening">
-                    <select
-                      value={editing.opening}
-                      onChange={(e) =>
-                        setEditing({ ...editing, opening: e.target.value, reviewed: false })
-                      }
-                    >
-                      {["Shoulder Opening", "Front Opening", "Back Opening", "Pull On"].map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Printing technique">
-                    <select
-                      value={editing.print}
-                      onChange={(e) =>
-                        setEditing({ ...editing, print: e.target.value, reviewed: false })
-                      }
-                    >
-                      {[
-                        "None",
-                        "Pigment Print",
-                        "Reactive Print",
-                        "Discharge Print",
-                        "Khadi Print",
-                        "Blotch Print",
-                        "Digital Print",
-                      ].map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Special finish">
-                    <select
-                      value={editing.finish}
-                      onChange={(e) =>
-                        setEditing({ ...editing, finish: e.target.value, reviewed: false })
-                      }
-                    >
-                      {[
-                        "None",
-                        "Silicon Wash",
-                        "Bio Wash",
-                        "Peach Finish",
-                        "Brush Back",
-                        "Anti-Pilling Finish",
-                        "Antibacterial Finish",
-                        "Other",
-                      ].map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Source page">
-                    <input
-                      type="number"
-                      min="1"
-                      value={editing.page}
-                      onChange={(e) => setEditing({ ...editing, page: Number(e.target.value) })}
-                    />
-                  </Field>
-                </div>
-                <div className="note warning">
-                  Print coverage, yarn repeat, embroidery stitch count and advanced finish fields
-                  are proposed for discovery confirmation.
-                </div>
-                <Button onClick={saveProduct}>
-                  <Save />
-                  Save product
-                </Button>
-              </>
-            )
-          )}
-        </DialogContent>
-      </Dialog>
       <Dialog open={changeModal} onOpenChange={setChangeModal}>
         <DialogContent>
           <DialogTitle>Record cost change</DialogTitle>
