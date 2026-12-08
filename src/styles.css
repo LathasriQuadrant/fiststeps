@@ -95,9 +95,7 @@
 .app-shell {
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100vh;
 }
 .sidebar {
   position: fixed;
@@ -210,13 +208,8 @@
 .app-main {
   grid-column: 2;
   min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
 }
 .topbar {
-  flex: none;
   height: 66px;
   display: flex;
   align-items: center;
@@ -286,29 +279,6 @@
   padding: 30px 34px 20px;
   max-width: 1660px;
   margin: auto;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-}
-.page-content::-webkit-scrollbar {
-  width: 10px;
-}
-.page-content::-webkit-scrollbar-track {
-  background: transparent;
-}
-.page-content::-webkit-scrollbar-thumb {
-  background: var(--muted-foreground);
-  background: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
-  border: 3px solid transparent;
-  border-radius: 8px;
-  background-clip: content-box;
-}
-.page-content::-webkit-scrollbar-thumb:hover {
-  background: var(--muted-foreground);
-  background: color-mix(in oklab, var(--muted-foreground) 75%, transparent);
-  background-clip: content-box;
 }
 .page-heading {
   display: flex;
