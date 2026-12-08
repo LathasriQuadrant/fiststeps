@@ -14,3 +14,4 @@
 - [x] Move complete editable identification details and images to Products; allow blank manual products
 - [x] Save individual products and all products; retain saved changes between tabs
 - [x] Verify extraction, editing, manual entry and continuation (sample API response; live local service unavailable)
+- [x] Products tab: Previous/Next row sits below the cards at every window height; only the product card scrolls

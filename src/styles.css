@@ -764,6 +764,10 @@ td {
     flex: 1;
     min-height: 0;
     align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .page-content:has(.products-workspace) > .actions {
+    flex-shrink: 0;
   }
   .products-list,
   .products-detail {
@@ -1346,13 +1350,39 @@ td {
   }
 }
 
-/* Short windows: keep the product card usable (own scroll) and let the page move only enough to reveal it */
+/* Short windows (small preview panes): the whole tab stays on screen — the
+   product card keeps its own scrollbar and the Previous / Next row sits below
+   it instead of landing on top of the cards. */
 @media (min-width: 761px) and (max-height: 639px) {
   .page-content:has(.products-workspace) {
-    overflow-y: auto;
+    overflow: hidden;
+    padding-top: 10px;
+    padding-bottom: 8px;
   }
-  .products-grid {
-    flex: 0 0 auto;
-    height: max(360px, calc(100dvh - 120px));
+  .page-content:has(.products-workspace) > .page-heading {
+    margin-bottom: 10px;
+  }
+  .page-content:has(.products-workspace) > .page-heading h1 {
+    font-size: 19px;
+  }
+  .page-content:has(.products-workspace) > .page-heading p,
+  .page-content:has(.products-workspace) > .note,
+  .products-workspace > .page-heading p {
+    display: none;
+  }
+  .page-content:has(.products-workspace) > .tabs-row {
+    margin-bottom: 10px;
+  }
+  .products-workspace > .page-heading {
+    margin-bottom: 10px;
+  }
+  .products-workspace > .page-heading h1 {
+    font-size: 19px;
+  }
+  .page-content:has(.products-workspace) > .actions {
+    margin-top: 12px;
+    padding: 10px 0;
+    background: var(--background);
+    border-top: 1px solid var(--border);
   }
 }
