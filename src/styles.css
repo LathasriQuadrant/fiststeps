@@ -734,18 +734,32 @@ td {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    padding-top: 18px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
   .page-content:has(.products-workspace) > .note,
   .page-content:has(.products-workspace) > .tabs-row,
   .page-content:has(.products-workspace) > .page-heading {
     flex-shrink: 0;
   }
+  /* Compact the chrome above and below the cards so they get the height. */
   .page-content:has(.products-workspace) > .page-heading {
-    margin-bottom: 14px;
+    margin-bottom: 8px;
+  }
+  .page-content:has(.products-workspace) > .page-heading h1 {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+  .page-content:has(.products-workspace) > .page-heading p {
+    margin-top: 2px;
+  }
+  .page-content:has(.products-workspace) > .note {
+    padding: 6px 12px;
+    margin-bottom: 8px;
+    line-height: 1.4;
   }
   .page-content:has(.products-workspace) > .tabs-row {
-    margin-bottom: 14px;
+    margin-bottom: 8px;
   }
   .page-content:has(.products-workspace) > .page-footer {
     display: none;
@@ -758,7 +772,14 @@ td {
   }
   .products-workspace > .page-heading {
     flex-shrink: 0;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
+  }
+  .products-workspace > .page-heading h1 {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+  .products-workspace > .page-heading p {
+    display: none;
   }
   .products-grid {
     flex: 1;
@@ -768,6 +789,7 @@ td {
   }
   .page-content:has(.products-workspace) > .actions {
     flex-shrink: 0;
+    margin-top: 8px;
   }
   .products-list,
   .products-detail {
@@ -1356,14 +1378,15 @@ td {
 @media (min-width: 761px) and (max-height: 639px) {
   .page-content:has(.products-workspace) {
     overflow: hidden;
-    padding-top: 10px;
-    padding-bottom: 8px;
+    padding-top: 8px;
+    padding-bottom: 6px;
   }
   .page-content:has(.products-workspace) > .page-heading {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .page-content:has(.products-workspace) > .page-heading h1 {
     font-size: 19px;
+    line-height: 1.25;
   }
   .page-content:has(.products-workspace) > .page-heading p,
   .page-content:has(.products-workspace) > .note,
@@ -1371,17 +1394,18 @@ td {
     display: none;
   }
   .page-content:has(.products-workspace) > .tabs-row {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .products-workspace > .page-heading {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .products-workspace > .page-heading h1 {
     font-size: 19px;
+    line-height: 1.25;
   }
   .page-content:has(.products-workspace) > .actions {
-    margin-top: 12px;
-    padding: 10px 0;
+    margin-top: 8px;
+    padding: 8px 0;
     background: var(--background);
     border-top: 1px solid var(--border);
   }

@@ -45,7 +45,11 @@ export function ProductsEditor({
         </Button>
       </Heading>
       <div className="products-grid grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-4 items-start">
-        <Panel title="Product list" className="products-list">
+        <Panel
+          title="Product list"
+          subtitle={`${products.length} garment types`}
+          className="products-list"
+        >
           <div className="panel-body products-list-body space-y-2">
             {products.map((p, index) => {
               const v = productValues(p, analysis.productEdits[p.product_id]);

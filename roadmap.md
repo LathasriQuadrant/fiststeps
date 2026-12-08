@@ -15,3 +15,4 @@
 - [x] Save individual products and all products; retain saved changes between tabs
 - [x] Verify extraction, editing, manual entry and continuation (sample API response; live local service unavailable)
 - [x] Products tab: Previous/Next row sits below the cards at every window height; only the product card scrolls
+- [x] Products tab: taller product cards — compacted the heading, note, tabs and action spacing above/below the cards
