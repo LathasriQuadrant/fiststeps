@@ -21,6 +21,12 @@ Prefer working locally? You need Node.js and npm — [install with nvm](https://
 ```sh
 git clone <this-repository-url>
 cd <repository-name>
-npm i
+npm ci
 npm run dev
 ```
+
+The project uses npm and `package-lock.json`. Run `npm test` for tests and
+`npm run build` for a production build.
+
+Lovable's hosted preview manages its own Bun runner; `bun.lock` is retained for
+that environment. Local development uses the npm commands above.

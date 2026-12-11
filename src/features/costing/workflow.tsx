@@ -402,163 +402,167 @@ export function Workflow({
         </span>
         <span className="text-[10px]">Version {inquiry.version} · INR</span>
       </div>
-      <div className="tabs-row">
-        {visibleTabs.map((t, i) => (
-          <Button
-            key={t}
-            variant="ghost"
-            className="tab-item"
-            data-active={tab === i}
-            onClick={() => setTab(i)}
-          >
-            {t}
-          </Button>
-        ))}
-      </div>
-      {tab === 0 && (
-        <div className="split-workspace">
-          <Panel
-            title="Source documents"
-            action={
-              <div className="actions">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  title="Zoom out"
-                  onClick={() => setZoom(Math.max(50, zoom - 10))}
-                >
-                  <ZoomOut />
-                </Button>
-                <span className="text-[10px]">{zoom}%</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  title="Zoom in"
-                  onClick={() => setZoom(Math.min(200, zoom + 10))}
-                >
-                  <ZoomIn />
-                </Button>
-                {doc && (
-                  <Button asChild variant="ghost" size="icon">
-                    <a
-                      href={doc.url}
-                      download={doc.name}
-                      target="_blank"
-                      rel="noreferrer"
-                      title="Download document"
-                    >
-                      <Download />
-                    </a>
+      {!twoStep && (
+        <div className="tabs-row">
+          {visibleTabs.map((t, i) => (
+            <Button
+              key={t}
+              variant="ghost"
+              className="tab-item"
+              data-active={tab === i}
+              onClick={() => setTab(i)}
+            >
+              {t}
+            </Button>
+          ))}
+        </div>
+      )}
+      {(twoStep || tab === 0) && (
+        <div className={twoStep ? "mb-6" : "split-workspace"}>
+          {!twoStep && (
+            <Panel
+              title="Source documents"
+              action={
+                <div className="actions">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title="Zoom out"
+                    onClick={() => setZoom(Math.max(50, zoom - 10))}
+                  >
+                    <ZoomOut />
                   </Button>
+                  <span className="text-[10px]">{zoom}%</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title="Zoom in"
+                    onClick={() => setZoom(Math.min(200, zoom + 10))}
+                  >
+                    <ZoomIn />
+                  </Button>
+                  {doc && (
+                    <Button asChild variant="ghost" size="icon">
+                      <a
+                        href={doc.url}
+                        download={doc.name}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Download document"
+                      >
+                        <Download />
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              }
+            >
+              <div className="panel-body py-3">
+                <select
+                  aria-label="Source document"
+                  className="filter-select w-full max-w-full"
+                  value={docIndex}
+                  onChange={(e) => {
+                    setDocIndex(Number(e.target.value));
+                    setPage(1);
+                  }}
+                >
+                  {inquiry.documents.map((d, i) => (
+                    <option key={d.name} value={i}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="preview-frame">
+                {doc?.type === "image" ? (
+                  <img
+                    src={doc.url}
+                    alt="Original customer tech pack"
+                    style={{ width: `${zoom}%`, maxWidth: "none" }}
+                  />
+                ) : doc?.type === "pdf" ? (
+                  <iframe
+                    title="Tech pack PDF preview"
+                    src={`${doc.url}#page=${page}&zoom=${zoom === 100 ? "page-width" : zoom}&navpanes=0`}
+                  />
+                ) : (
+                  <div className="empty-state">
+                    {doc
+                      ? "This document requires manual review. Download the original file."
+                      : "No tech pack uploaded."}
+                  </div>
                 )}
               </div>
-            }
-          >
-            <div className="panel-body py-3">
-              <select
-                aria-label="Source document"
-                className="filter-select w-full max-w-full"
-                value={docIndex}
-                onChange={(e) => {
-                  setDocIndex(Number(e.target.value));
-                  setPage(1);
-                }}
-              >
-                {inquiry.documents.map((d, i) => (
-                  <option key={d.name} value={i}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="preview-frame">
-              {doc?.type === "image" ? (
-                <img
-                  src={doc.url}
-                  alt="Original customer tech pack"
-                  style={{ width: `${zoom}%`, maxWidth: "none" }}
-                />
-              ) : doc?.type === "pdf" ? (
-                <iframe
-                  title="Tech pack PDF preview"
-                  src={`${doc.url}#page=${page}&zoom=${zoom === 100 ? "page-width" : zoom}&navpanes=0`}
-                />
-              ) : (
-                <div className="empty-state">
-                  {doc
-                    ? "This document requires manual review. Download the original file."
-                    : "No tech pack uploaded."}
+              <div className="table-footer">
+                <span>Source reference · page {page}</span>
+                <div className="actions">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Previous document page"
+                    disabled={page === 1}
+                    onClick={() => setPage(page - 1)}
+                  >
+                    <ChevronLeft />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Next document page"
+                    disabled={doc?.type !== "pdf" || page >= (inquiry.customer === "H&M" ? 10 : 3)}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    <ChevronRight />
+                  </Button>
                 </div>
-              )}
-            </div>
-            <div className="table-footer">
-              <span>Source reference · page {page}</span>
-              <div className="actions">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Previous document page"
-                  disabled={page === 1}
-                  onClick={() => setPage(page - 1)}
-                >
-                  <ChevronLeft />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Next document page"
-                  disabled={doc?.type !== "pdf" || page >= (inquiry.customer === "H&M" ? 10 : 3)}
-                  onClick={() => setPage(page + 1)}
-                >
-                  <ChevronRight />
+              </div>
+              <div className="panel-body pt-0">
+                <Button asChild variant="outline" size="sm">
+                  <label className="cursor-pointer">
+                    <Plus />
+                    Add supporting file
+                    <input
+                      type="file"
+                      className="hidden"
+                      disabled={!canEdit}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        if (
+                          !/\.(pdf|png|jpe?g|webp|tiff?|bmp|docx?|xlsx?|csv|txt|zip)$/i.test(f.name)
+                        ) {
+                          toast.error("Unsupported file type");
+                          return;
+                        }
+                        update(
+                          inquiry.id,
+                          {
+                            documents: [
+                              ...inquiry.documents,
+                              {
+                                name: f.name,
+                                url: URL.createObjectURL(f),
+                                type: f.type.startsWith("image")
+                                  ? "image"
+                                  : f.type === "application/pdf"
+                                    ? "pdf"
+                                    : "document",
+                              },
+                            ],
+                          },
+                          "Document uploaded",
+                        );
+                        toast.success("Supporting document added");
+                      }}
+                    />
+                  </label>
                 </Button>
               </div>
-            </div>
-            <div className="panel-body pt-0">
-              <Button asChild variant="outline" size="sm">
-                <label className="cursor-pointer">
-                  <Plus />
-                  Add supporting file
-                  <input
-                    type="file"
-                    className="hidden"
-                    disabled={!canEdit}
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      if (
-                        !/\.(pdf|png|jpe?g|webp|tiff?|bmp|docx?|xlsx?|csv|txt|zip)$/i.test(f.name)
-                      ) {
-                        toast.error("Unsupported file type");
-                        return;
-                      }
-                      update(
-                        inquiry.id,
-                        {
-                          documents: [
-                            ...inquiry.documents,
-                            {
-                              name: f.name,
-                              url: URL.createObjectURL(f),
-                              type: f.type.startsWith("image")
-                                ? "image"
-                                : f.type === "application/pdf"
-                                  ? "pdf"
-                                  : "document",
-                            },
-                          ],
-                        },
-                        "Document uploaded",
-                      );
-                      toast.success("Supporting document added");
-                    }}
-                  />
-                </label>
-              </Button>
-            </div>
-          </Panel>
+            </Panel>
+          )}
           <Panel
-            title="AI-assisted analysis"
+            title={twoStep ? "Pack Configuration" : "AI-assisted analysis"}
             subtitle="Tech Pack Analysis service"
             action={<Badge status={inquiry.analyzed ? "Ready for review" : "Draft"} />}
           >
@@ -583,7 +587,7 @@ export function Workflow({
                 </Button>
               )}
               {apiError && !processing && <div className="note warning mt-4">{apiError}</div>}
-              {inquiry.analysis ? (
+              {twoStep || inquiry.analysis ? (
                 <AnalysisResults
                   analysis={analysisDraft}
                   canEdit={canEdit}
@@ -591,6 +595,7 @@ export function Workflow({
                   onSave={saveAnalysis}
                   onProducts={() => setTab(1)}
                   onAdd={addProduct}
+                  embedded={twoStep}
                 />
               ) : (
                 <>
@@ -699,7 +704,7 @@ export function Workflow({
           </Panel>
         </div>
       )}
-      {tab === 1 && (
+      {(twoStep || tab === 1) && (
         <ProductsEditor
           analysis={analysisDraft}
           selected={identificationId}
@@ -1354,19 +1359,25 @@ export function Workflow({
           </Panel>
         </>
       )}
-      <div className="actions justify-between mt-6">
-        <Button variant="outline" size="sm" disabled={tab === 0} onClick={() => setTab(tab - 1)}>
-          <ArrowLeft />
-          Previous
-        </Button>
-        <span className="text-[10px] text-muted-foreground">
-          {tab + 1} of {visibleTabs.length}
-        </span>
-        <Button size="sm" disabled={tab >= visibleTabs.length - 1} onClick={() => setTab(tab + 1)}>
-          Next
-          <ArrowRight />
-        </Button>
-      </div>
+      {!twoStep && (
+        <div className="actions justify-between mt-6">
+          <Button variant="outline" size="sm" disabled={tab === 0} onClick={() => setTab(tab - 1)}>
+            <ArrowLeft />
+            Previous
+          </Button>
+          <span className="text-[10px] text-muted-foreground">
+            {tab + 1} of {visibleTabs.length}
+          </span>
+          <Button
+            size="sm"
+            disabled={tab >= visibleTabs.length - 1}
+            onClick={() => setTab(tab + 1)}
+          >
+            Next
+            <ArrowRight />
+          </Button>
+        </div>
+      )}
       <Dialog open={changeModal} onOpenChange={setChangeModal}>
         <DialogContent>
           <DialogTitle>Record cost change</DialogTitle>

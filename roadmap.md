@@ -1,5 +1,11 @@
 # First Steps prototype
 
+## Combined analysis screen and npm
+
+- [x] Set up npm with a portable lockfile and local commands; retain Bun lockfile for Lovable's hosted runner
+- [x] Stack pack configuration above garment details without a document preview; preserve other modules
+- [x] Verify pack and garment editing and save/readback, desktop section order and mobile width; 24 tests pass through npm
+
 ## Two-step flow and brand theme
 
 - [x] Show only Pack Configuration and Product Identification in new costing and inquiry flows; preserve other costing modules

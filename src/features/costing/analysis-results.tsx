@@ -10,6 +10,7 @@ export function AnalysisResults({
   onSave,
   onProducts,
   onAdd,
+  embedded = false,
 }: {
   analysis: TechPackAnalysis;
   canEdit: boolean;
@@ -17,11 +18,12 @@ export function AnalysisResults({
   onSave: (a: TechPackAnalysis, proceed: boolean) => void;
   onProducts: () => void;
   onAdd: () => void;
+  embedded?: boolean;
 }) {
   const pack = analysis.response.pack_configuration;
   return (
     <div className="mt-6">
-      <h3 className="text-sm font-semibold mb-4">Pack configuration</h3>
+      {!embedded && <h3 className="text-sm font-semibold mb-4">Pack configuration</h3>}
       <div className="form-grid grid-cols-2">
         {packFields.map((fl) => (
           <label key={fl.key} className={`field ${fl.key === "description" ? "col-span-2" : ""}`}>
@@ -70,24 +72,28 @@ export function AnalysisResults({
           />
         )}
       </div>
-      <div className="actions mt-4">
-        <Button variant="outline" size="sm" onClick={onProducts}>
-          Review products
-        </Button>
-        <Button variant="outline" size="sm" disabled={!canEdit} onClick={onAdd}>
-          <Plus />
-          Add product
-        </Button>
-      </div>
+      {!embedded && (
+        <div className="actions mt-4">
+          <Button variant="outline" size="sm" onClick={onProducts}>
+            Review products
+          </Button>
+          <Button variant="outline" size="sm" disabled={!canEdit} onClick={onAdd}>
+            <Plus />
+            Add product
+          </Button>
+        </div>
+      )}
       <div className="actions mt-6">
         <Button variant="outline" disabled={!canEdit} onClick={() => onSave(analysis, false)}>
           <Save />
           Save
         </Button>
-        <Button disabled={!canEdit} onClick={() => onSave(analysis, true)}>
-          <Check />
-          Save & continue
-        </Button>
+        {!embedded && (
+          <Button disabled={!canEdit} onClick={() => onSave(analysis, true)}>
+            <Check />
+            Save & continue
+          </Button>
+        )}
       </div>
     </div>
   );
