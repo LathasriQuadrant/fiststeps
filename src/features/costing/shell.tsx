@@ -120,6 +120,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
             Cost Comparison
           </Link>
           */}
+          {/* Hidden from the UI for now: only tech pack analysis is needed.
           <div className="nav-section">Review & insights</div>
           <Link to="/approvals" className="nav-item">
             <ClipboardCheck />
@@ -135,6 +136,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
               Administration
             </Link>
           )}
+          */}
         </nav>
         <div className="sidebar-bottom">
           <span className="demo-tag">Demo workspace</span>

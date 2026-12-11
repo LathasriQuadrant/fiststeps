@@ -97,14 +97,11 @@ export function NewInquiry() {
       const response = await analyzeTechPack(list);
       const pack = response.pack_configuration;
       const matched = matchCustomer(pack.customer, user.customers);
-      if (matched) setCustomer(matched);
-      if (pack.style_number) setStyle(pack.style_number);
-      if (pack.description) setDescription(pack.description);
-      if (pack.season) setSeason(pack.season);
-      if (pack.phase) setPhase(pack.phase);
+      if (matched && !customer) setCustomer(matched);
+      if (pack.style_number && !style) setStyle(pack.style_number);
+      if (pack.description && !description) setDescription(pack.description);
       setAnalysis({ response, packEdits: {}, productEdits: {} });
       toast.success(`${response.product_identifications.length} products identified`);
-      setStep(2);
     } catch (e) {
       setApiError(e instanceof Error ? e.message : "Analysis failed");
       toast.error("Tech pack analysis failed");
@@ -115,7 +112,7 @@ export function NewInquiry() {
   function save(draft: boolean) {
     if (!style || !description) {
       toast.error("Style number and description are required.");
-      setStep(2);
+      setStep(1);
       return;
     }
     const source = samples[customer as keyof typeof samples] ?? Object.values(samples)[0];
@@ -159,15 +156,15 @@ export function NewInquiry() {
     <Shell title="New Costing">
       <Heading
         title="Create a new costing"
-        description={`Upload the tech pack first; costing details are read from it. Costing no. ${fsb}`}
+        description={`Enter the costing details, then upload and analyse the tech pack. Costing no. ${fsb}`}
       />
       <div className="workflow-strip">
-        <span className="workflow-step" data-active={true}>
-          <span className="step-number">1</span>Pack Configuration
+        <span className="workflow-step" data-active={step === 1}>
+          <span className="step-number">1</span>Costing details
         </span>
         <ArrowRight size={13} />
-        <span className="workflow-step">
-          <span className="step-number">2</span>Product Identification
+        <span className="workflow-step" data-active={step === 2}>
+          <span className="step-number">2</span>Tech pack upload
         </span>
       </div>
       {user.role !== "Maker" ? (
@@ -177,12 +174,10 @@ export function NewInquiry() {
       ) : (
         <>
           <Panel
-            title={step === 2 ? "Pack Configuration" : "Upload tech packs"}
+            title={step === 1 ? "Costing details" : "Upload tech packs"}
             subtitle={
-              step === 2
-                ? analysis
-                  ? "Filled from the tech pack analysis; correct anything that is wrong"
-                  : "Enter the customer, season and product details"
+              step === 1
+                ? "Enter the customer, season and product details"
                 : "Customer documents and supporting files"
             }
             action={
@@ -193,12 +188,12 @@ export function NewInquiry() {
             }
           >
             <div className="panel-body">
-              {step === 2 ? (
+              {step === 1 ? (
                 <form
                   id="new-inquiry"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    save(false);
+                    setStep(2);
                   }}
                 >
                   <div className="form-grid">
@@ -375,20 +370,20 @@ export function NewInquiry() {
                 <Save />
                 Save draft
               </Button>
-              {step === 2 ? (
+              {step === 1 ? (
                 <Button type="submit" form="new-inquiry">
-                  Create costing
+                  Next: upload tech pack
                   <ArrowRight />
                 </Button>
               ) : (
                 <>
-                  {(apiError || sample) && (
-                    <Button variant="outline" onClick={() => setStep(2)} disabled={processing}>
-                      {sample ? "Continue" : "Enter manually"}
+                  {(apiError || sample || analysis) && (
+                    <Button onClick={() => save(false)} disabled={processing}>
+                      Create costing
                       <ArrowRight />
                     </Button>
                   )}
-                  {!sample && (
+                  {!sample && !analysis && (
                     <Button onClick={analyse} disabled={processing || !files.length}>
                       {processing ? <Loader2 className="animate-spin" /> : <Sparkles />}
                       {processing
