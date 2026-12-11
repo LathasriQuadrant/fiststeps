@@ -227,8 +227,6 @@ export function Workflow({
         analysis: saved,
         pack: pv("pack_type"),
         packQty: Number(pv("pack_quantity")) || 0,
-        season: pv("season"),
-        style: pv("style_number"),
         description: pv("description"),
       },
       "Pack configuration reviewed",
@@ -398,7 +396,6 @@ export function Workflow({
     <>
       <dl className="note flex-wrap gap-x-6 gap-y-2">
         <div><dt className="text-xs text-muted-foreground">Customer Name</dt><dd>{inquiry.customer}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Style</dt><dd>{inquiry.style || "—"}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Pack Type</dt><dd>{inquiry.pack || "—"}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Pack Quantity</dt><dd>{inquiry.packQty || "—"}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Description</dt><dd>{inquiry.description || "—"}</dd></div>
