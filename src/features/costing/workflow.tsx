@@ -89,7 +89,7 @@ export function Workspace({ title, tab = 0 }: { title: string; tab?: number }) {
     </Shell>
   );
 }
-export function InquiryDetail({ id }: { id: string }) {
+export function InquiryDetail({ id, initialTab = 0 }: { id: string; initialTab?: number }) {
   const { inquiries, user } = useDemo();
   const inquiry = inquiries.find((i) => i.id === id && user.customers.includes(i.customer));
   if (!inquiry)
@@ -116,7 +116,7 @@ export function InquiryDetail({ id }: { id: string }) {
           </Link>
         </Button>
       </Heading>
-      <Workflow inquiry={inquiry} />
+      <Workflow inquiry={inquiry} initialTab={initialTab} />
     </Shell>
   );
 }

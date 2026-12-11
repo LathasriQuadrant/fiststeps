@@ -150,7 +150,11 @@ export function NewInquiry() {
       version: 1,
     };
     add(inquiry);
-    navigate({ to: "/inquiries/$id", params: { id: inquiry.id } });
+    navigate({
+      to: "/inquiries/$id",
+      params: { id: inquiry.id },
+      search: analysis ? { tab: "products" } : {},
+    });
   }
   return (
     <Shell title="New Costing">

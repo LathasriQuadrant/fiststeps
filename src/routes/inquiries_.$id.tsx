@@ -17,9 +17,12 @@ export const Route = createFileRoute("/inquiries_/$id")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): { tab?: string } =>
+    typeof search["tab"] === "string" ? { tab: search["tab"] } : {},
   component: Page,
 });
 function Page() {
   const { id } = Route.useParams();
-  return <InquiryDetail id={id} />;
+  const { tab } = Route.useSearch();
+  return <InquiryDetail id={id} initialTab={tab === "products" ? 1 : 0} />;
 }
