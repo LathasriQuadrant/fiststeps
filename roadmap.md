@@ -29,3 +29,8 @@
 - [x] Products tab: Previous/Next row sits below the cards at every window height; only the product card scrolls
 - [x] Products tab: taller product cards — compacted the heading, note, tabs and action spacing above/below the cards
 - [x] Products tab: restore whole-page scrolling, enlarge both cards and retain independent card scrolling
+
+## Sign-in entry point
+
+- [x] Make / the sign-in screen; the app starts signed out and signing in opens the inquiry list
+- [x] Verify sign in, sign out and a signed-out direct visit to a workspace page

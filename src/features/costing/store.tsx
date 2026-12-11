@@ -40,7 +40,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       customers: [],
     },
   );
-  const [signedIn, setSignedIn] = useState(true);
+  const [signedIn, setSignedIn] = useState(false);
   const [audit, setAudit] = useState(initialAudit);
   const [rates, setRates] = useState(initialRates);
   function setUsers(next: User[]) {

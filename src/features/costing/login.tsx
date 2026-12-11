@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -7,6 +8,7 @@ import { useDemo } from "./store";
 import { type Role } from "./model";
 export function Login() {
   const { login } = useDemo();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("maker@firststeps.com");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -26,8 +28,11 @@ export function Login() {
         className="login-form"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!login(email, password))
+          if (!login(email, password)) {
             setError("Enter an active demo account and the demo password.");
+            return;
+          }
+          navigate({ to: "/inquiries" });
         }}
       >
         <ShieldCheck size={27} className="text-primary mb-5" />

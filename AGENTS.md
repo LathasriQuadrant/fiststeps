@@ -43,3 +43,4 @@ use the editor.
 - On the Products tab the page scrolls normally; both product cards use a tall fixed workspace with independent internal scrolling, and the Previous/Next row always sits below the cards.
 - Inquiry workflows stack editable pack configuration above product identification without a source-document preview or step navigation; legacy costing workspaces retain their full workflow so other modules remain intact.
 - Use npm with package-lock.json for local development and dependency reproducibility; the hosted editor may manage its own runner.
+- The app opens signed out on the sign-in screen at /; a successful sign in lands on the inquiry list, and any workspace route visited while signed out shows the same sign-in screen.
