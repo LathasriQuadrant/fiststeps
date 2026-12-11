@@ -394,12 +394,6 @@ export function Workflow({
   );
   return (
     <>
-      <dl className="note flex-wrap gap-x-6 gap-y-2">
-        <div><dt className="text-xs text-muted-foreground">Customer Name</dt><dd>{inquiry.customer}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Pack Type</dt><dd>{inquiry.pack || "—"}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Pack Quantity</dt><dd>{inquiry.packQty || "—"}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Description</dt><dd>{inquiry.description || "—"}</dd></div>
-      </dl>
       {!twoStep && (
         <div className="tabs-row">
           {visibleTabs.map((t, i) => (
