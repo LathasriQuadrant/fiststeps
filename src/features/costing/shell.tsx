@@ -53,10 +53,12 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
         </Link>
         <nav>
           <div className="nav-section">Workspace</div>
+          {/* Hidden from the UI for now: only tech pack analysis is needed.
           <Link to="/" activeOptions={{ exact: true }} className="nav-item">
             <LayoutDashboard />
             Dashboard
           </Link>
+          */}
           <Link to="/inquiries" className="nav-item">
             <ClipboardList />
             Inquiries
@@ -74,6 +76,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
             Tech Pack Analysis
           </Link>
           */}
+          {/* Hidden from the UI for now: only tech pack analysis is needed.
           <div className="nav-section">Costing & masters</div>
           <Link to="/blocks" className="nav-item">
             <Layers />
@@ -116,6 +119,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
             <ChartNoAxesCombined />
             Cost Comparison
           </Link>
+          */}
           <div className="nav-section">Review & insights</div>
           <Link to="/approvals" className="nav-item">
             <ClipboardCheck />
