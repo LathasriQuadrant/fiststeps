@@ -120,10 +120,9 @@ export function InquiryTable({
                 <>
                   <th>Pack type</th>
                   <th>Maker</th>
-                  <th>Inquiry status</th>
                 </>
               )}
-              <th>Costing status</th>
+              <th>Status</th>
               <th>Updated</th>
               <th></th>
             </tr>
@@ -151,9 +150,6 @@ export function InquiryTable({
                   <>
                     <td>{i.pack}</td>
                     <td>{i.maker}</td>
-                    <td>
-                      <Badge status={i.inquiryStatus} />
-                    </td>
                   </>
                 )}
                 <td>

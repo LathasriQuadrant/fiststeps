@@ -14,10 +14,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useDemo } from "./store";
+import { TechPackInfo } from "./techpack-info";
 import { Shell, Heading, Panel } from "./shell";
 import { samples, type Inquiry } from "./model";
 import { analyzeTechPack, type TechPackAnalysis } from "./techpack-api";
-import { analysisProducts, matchCustomer, nextFsbNumber } from "./product-analysis";
+import { analysisProducts, matchCustomer, nextFsbNumber, canCreateCosting } from "./product-analysis";
 export function NewInquiry() {
   const { user, add, inquiries } = useDemo();
   const [fsb] = useState(() =>
@@ -31,17 +32,16 @@ export function NewInquiry() {
   const [apiError, setApiError] = useState("");
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [reference, setReference] = useState("");
-  const [department, setDepartment] = useState("Baby Essentials");
-  const [sampleSize, setSampleSize] = useState("0–3M");
-  const [gender, setGender] = useState("Unisex");
-  const [category, setCategory] = useState("Bodysuit");
+  const reference = "";
+  const department = "";
+  const sampleSize = "";
+  const gender = "";
   const [customer, setCustomer] = useState(user.customers[0] ?? "CARTERS");
   const [style, setStyle] = useState("");
   const [description, setDescription] = useState("");
-  const [season, setSeason] = useState("SU27");
-  const [phase, setPhase] = useState("Development");
-  const [due, setDue] = useState("2026-12-15");
+  const [season, setSeason] = useState("");
+  const [phase, setPhase] = useState("");
+  const due = "";
   const [files, setFiles] = useState<{ name: string; url: string; type: string }[]>([]);
   const [sample, setSample] = useState(false);
   function useSample() {
@@ -100,6 +100,8 @@ export function NewInquiry() {
       if (matched && !customer) setCustomer(matched);
       if (pack.style_number && !style) setStyle(pack.style_number);
       if (pack.description && !description) setDescription(pack.description);
+      if (pack.season) setSeason(pack.season);
+      if (pack.phase) setPhase(pack.phase);
       setAnalysis({ response, packEdits: {}, productEdits: {} });
       toast.success(`${response.product_identifications.length} products identified`);
     } catch (e) {
@@ -110,8 +112,8 @@ export function NewInquiry() {
     }
   }
   function save(draft: boolean) {
-    if (!style || !description) {
-      toast.error("Style number and description are required.");
+    if (!canCreateCosting(customer, style)) {
+      toast.error("Customer Name and Style are required.");
       setStep(1);
       return;
     }
@@ -120,7 +122,7 @@ export function NewInquiry() {
     const pack = analysis?.response.pack_configuration;
     const inquiry: Inquiry = {
       ...structuredClone(source),
-      id: `INQ-2026-${Date.now().toString().slice(-6)}`,
+      id: crypto.randomUUID(),
       fsb,
       customer,
       style,
@@ -137,8 +139,8 @@ export function NewInquiry() {
       inquiryStatus: "Draft",
       analyzed: !!analysis || sample,
       ...(analysis ? { analysis } : {}),
-      pack: pack?.pack_type ?? source.pack,
-      packQty: pack?.pack_quantity ?? source.packQty,
+      pack: pack?.pack_type ?? (sample ? source.pack : ""),
+      packQty: pack?.pack_quantity ?? (sample ? source.packQty : 0),
       documents: files,
       products: analysis
         ? analysisProducts(analysis, [])
@@ -160,7 +162,7 @@ export function NewInquiry() {
     <Shell title="New Costing">
       <Heading
         title="Create a new costing"
-        description={`Enter the costing details, then upload and analyse the tech pack. Costing no. ${fsb}`}
+        description={`Enter the costing details, then upload and analyse the tech pack. Costing ID: ${fsb}`}
       />
       <div className="workflow-strip">
         <span className="workflow-step" data-active={step === 1}>
@@ -173,7 +175,7 @@ export function NewInquiry() {
       </div>
       {user.role !== "Maker" ? (
         <div className="note warning">
-          Inquiry creation is assigned to Maker accounts. Switch to Maker to continue.
+          Inquiry creation is assigned to Maker accounts. A Maker account is required to continue.
         </div>
       ) : (
         <>
@@ -181,15 +183,15 @@ export function NewInquiry() {
             title={step === 1 ? "Costing details" : "Upload tech packs"}
             subtitle={
               step === 1
-                ? "Enter the customer, season and product details"
+                ? "Enter the customer and style"
                 : "Customer documents and supporting files"
             }
-            action={
+            action={step === 2 ? (
               <Button variant="outline" size="sm" onClick={useSample}>
                 <Sparkles />
                 Use reference sample
               </Button>
-            }
+            ) : undefined}
           >
             <div className="panel-body">
               {step === 1 ? (
@@ -202,106 +204,21 @@ export function NewInquiry() {
                 >
                   <div className="form-grid">
                     <label className="field">
-                      FSB costing number
-                      <input value={fsb} readOnly aria-label="FSB costing number" />
-                    </label>
-                    <label className="field">
-                      Customer *
-                      <select value={customer} onChange={(e) => setCustomer(e.target.value)}>
-                        {user.customers.map((c) => (
-                          <option key={c}>{c}</option>
-                        ))}
+                      Customer Name *
+                      <select required value={customer} onChange={(e) => setCustomer(e.target.value)}>
+                        {user.customers.map((c) => <option key={c}>{c}</option>)}
                       </select>
                     </label>
                     <label className="field">
-                      Style number *
-                      <input
-                        required
-                        value={style}
-                        onChange={(e) => setStyle(e.target.value)}
-                        placeholder="e.g. 1X528810"
-                      />
+                      Style *
+                      <input required value={style} onChange={(e) => setStyle(e.target.value)} />
                     </label>
-                    <label className="field">
-                      Style description *
-                      <input
-                        required
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                      />
-                    </label>
-                    <label className="field">
-                      Season
-                      <select value={season} onChange={(e) => setSeason(e.target.value)}>
-                        {!["SU27", "AW26", "4 / 2026"].includes(season) && (
-                          <option>{season}</option>
-                        )}
-                        <option>SU27</option>
-                        <option>AW26</option>
-                        <option>4 / 2026</option>
-                      </select>
-                    </label>
-                    <label className="field">
-                      Phase
-                      <input value={phase} onChange={(e) => setPhase(e.target.value)} />
-                    </label>
-                    <label className="field">
-                      Customer reference
-                      <input
-                        placeholder="Customer reference"
-                        value={reference}
-                        onChange={(e) => setReference(e.target.value)}
-                      />
-                    </label>
-                    <label className="field">
-                      Department
-                      <select value={department} onChange={(e) => setDepartment(e.target.value)}>
-                        <option>Baby Essentials</option>
-                        <option>Baby US</option>
-                        <option>12 Baby / 6564</option>
-                      </select>
-                    </label>
-                    <label className="field">
-                      Product category
-                      <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                        <option>Bodysuit</option>
-                        <option>Romper</option>
-                        <option>Sleepsuit</option>
-                      </select>
-                    </label>
-                    <label className="field">
-                      Sample size
-                      <select value={sampleSize} onChange={(e) => setSampleSize(e.target.value)}>
-                        <option>0–3M</option>
-                        <option>3–6M</option>
-                        <option>56</option>
-                      </select>
-                    </label>
-                    <label className="field">
-                      Gender
-                      <select value={gender} onChange={(e) => setGender(e.target.value)}>
-                        <option>Unisex</option>
-                        <option>Boys</option>
-                        <option>Girls</option>
-                      </select>
-                    </label>
-                    <label className="field">
-                      Target delivery date
-                      <input
-                        type="date"
-                        required
-                        value={due}
-                        onChange={(e) => setDue(e.target.value)}
-                      />
-                    </label>
-                    <label className="field">
-                      Maker
-                      <input value={user.name} readOnly />
-                    </label>
+                    {/* Additional costing fields remain hidden until tech pack analysis. */}
                   </div>
                 </form>
               ) : (
                 <>
+                  <TechPackInfo />
                   <div
                     className="upload-zone"
                     onDragOver={(e) => e.preventDefault()}
@@ -350,12 +267,7 @@ export function NewInquiry() {
                     <div className="note warning mt-5">
                       {apiError} You can retry, or continue and enter the details manually.
                     </div>
-                  ) : (
-                    <div className="note mt-5">
-                      Analyse the tech pack to fill in the costing details and products. Anything
-                      the analysis misses can be entered or added afterwards.
-                    </div>
-                  )}
+                  ) : null}
                 </>
               )}
             </div>
@@ -370,7 +282,7 @@ export function NewInquiry() {
               {step === 2 ? "Back" : "Cancel"}
             </Button>
             <div className="actions">
-              <Button variant="outline" onClick={() => save(true)}>
+              <Button size="sm" variant="outline" disabled={processing} onClick={() => save(true)}>
                 <Save />
                 Save draft
               </Button>

@@ -107,3 +107,8 @@ export function matchCustomer(extracted: string | null | undefined, allowed: str
   if (!v) return "";
   return allowed.find((c) => v.includes(c.toUpperCase()) || c.toUpperCase().includes(v)) ?? "";
 }
+
+/** Initial costing creation needs only customer and style, not extracted details. */
+export function canCreateCosting(customer: string, style: string): boolean {
+  return Boolean(customer.trim() && style.trim());
+}

@@ -34,3 +34,10 @@
 
 - [x] Make / the sign-in screen; the app starts signed out and signing in opens the inquiry list
 - [x] Verify sign in, sign out and a signed-out direct visit to a workspace page
+
+## UI and workflow simplification
+
+- [x] Simplify new costing to Customer Name and Style, preserve generated IDs and analysis
+- [x] Hide notifications and post-login role switching; simplify headers and unify visible status
+- [x] Rename Product Data, compact saves and add upload information popover
+- [x] Verify creation, analysis with a mocked service, save/readback and desktop/mobile layouts; 27 tests pass

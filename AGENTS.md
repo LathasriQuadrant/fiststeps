@@ -39,8 +39,11 @@ use the editor.
 - Generate demo Excel and PDF exports on demand in the browser; approved customer templates and FX rules are not yet defined.
 - Tech pack analysis is the one real integration: the browser posts files (multipart field `files`) to `${VITE_TECHPACK_API_URL ?? http://127.0.0.1:8000}/api/v1/tech-packs/analyze` via techpack-api.ts; the backend holds the Claude key. Product attribute fields follow the client's Development Tech Pack Analysis Checklist only; all other modules stay on demo data.
 - Keep full product identification and blank manual additions in the shared inquiry analysis record; the Products editor uses checklist fields and isolated individual saves so corrections survive tab navigation without inventing missing extraction values.
-- New costing starts with costing details, then tech pack upload and analysis; analysis only fills style/description left empty, and a sequential FSB-<year>-NNNN number is generated in the browser (demo numbering until the real FSB rule is defined).
+- New costing initially requires only customer and style, then tech pack upload and analysis supplies missing details, and a sequential FSB-<year>-NNNN number is generated in the browser (demo numbering until the real FSB rule is defined).
 - On the Products tab the page scrolls normally; both product cards use a tall fixed workspace with independent internal scrolling, and the Previous/Next row always sits below the cards.
-- Inquiry workflows stack editable pack configuration above product identification without a source-document preview or step navigation; legacy costing workspaces retain their full workflow so other modules remain intact.
+- Inquiry workflows stack editable pack configuration above Product Data without a source-document preview or step navigation; legacy costing workspaces retain their full workflow so other modules remain intact.
 - Use npm with package-lock.json for local development and dependency reproducibility; the hosted editor may manage its own runner.
 - The app opens signed out on the sign-in screen at /; a successful sign in lands on the inquiry list, and any workspace route visited while signed out shows the same sign-in screen.
+
+- Display Inquiry.status as the single workflow status; keep the legacy commercial status stored but hidden so existing review transitions remain intact.
+- Keep upload guidance in the shared TechPackInfo popover so touch and keyboard users can access it without cluttering the form.

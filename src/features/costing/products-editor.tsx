@@ -32,7 +32,7 @@ export function ProductsEditor({
   const images = (current?.product_images ?? []).filter((i) => i.url);
   return (
     <div className="products-workspace">
-      <Heading title="Product Identification" description={`${products.length} garment types`}>
+      <Heading title="Product Data" description={`${products.length} garment types`}>
         <Button variant="outline" size="sm" disabled={!canEdit} onClick={onAdd}>
           <Plus />
           Add product
@@ -88,7 +88,7 @@ export function ProductsEditor({
         {current && (
           <Panel
             className="products-detail"
-            title={values["product_name"] || "Product identification"}
+            title={values["product_name"] || "Product Data"}
             action={
               <Button
                 variant="ghost"
@@ -160,6 +160,7 @@ export function ProductsEditor({
               ))}
               <Button
                 variant="outline"
+                size="sm"
                 disabled={!canEdit}
                 onClick={() => onSave(current.product_id)}
               >

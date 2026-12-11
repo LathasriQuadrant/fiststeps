@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -16,7 +16,6 @@ import {
   ChevronDown,
   ChevronRight,
   Search,
-  Bell,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -27,15 +26,13 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import logo from "@/assets/logo.png.asset.json";
 import { useDemo } from "./store";
 import { Login } from "./login";
-import type { Role } from "./model";
 export function Shell({ title, children }: { title: string; children: ReactNode }) {
-  const { user, signedIn, switchRole, signOut, inquiries } = useDemo();
+  const { user, signedIn, signOut, inquiries } = useDemo();
   const [open, setOpen] = useState(false);
   const [costOpen, setCostOpen] = useState(false);
   const [notice, setNotice] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
-  const path = useRouterState({ select: (s) => s.location.pathname });
   if (!signedIn) return <Login />;
   const pending = inquiries.filter(
     (i) => i.status === "Submitted" || i.status === "Under Review",
@@ -175,27 +172,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
                 onChange={(e) => setQuery(e.target.value)}
               />
             </form>
-            <Button
-              className="notifications"
-              variant="ghost"
-              size="icon"
-              aria-label="Notifications"
-              onClick={() => setNotice(true)}
-            >
-              <Bell size={16} />
-            </Button>
-            <select
-              aria-label="Demo role"
-              value={user.role}
-              onChange={(e) => {
-                switchRole(e.target.value as Role);
-                if (path === "/administration") navigate({ to: "/" });
-              }}
-            >
-              {(["Maker", "Checker", "Admin"] as Role[]).map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
+            {/* Notifications and post-login role switching are hidden for now. */}
             <div className="user-avatar">
               {user.name
                 .split(" ")

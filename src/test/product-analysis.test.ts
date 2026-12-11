@@ -111,3 +111,16 @@ describe("New costing numbering", () => {
     expect(matchCustomer("Unknown", ["CARTERS"])).toBe("");
   });
 });
+
+import { canCreateCosting } from "@/features/costing/product-analysis";
+describe("Simplified costing creation", () => {
+  it("requires only Customer Name and Style without a description", () => {
+    expect(canCreateCosting("CARTERS", "Summer set")).toBe(true);
+  });
+  it("rejects a missing customer", () => {
+    expect(canCreateCosting(" ", "Summer set")).toBe(false);
+  });
+  it("rejects a missing style", () => {
+    expect(canCreateCosting("CARTERS", " ")).toBe(false);
+  });
+});

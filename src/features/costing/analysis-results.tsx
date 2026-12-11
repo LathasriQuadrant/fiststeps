@@ -84,12 +84,12 @@ export function AnalysisResults({
         </div>
       )}
       <div className="actions mt-6">
-        <Button variant="outline" disabled={!canEdit} onClick={() => onSave(analysis, false)}>
+        <Button size="sm" variant="outline" disabled={!canEdit} onClick={() => onSave(analysis, false)}>
           <Save />
           Save
         </Button>
         {!embedded && (
-          <Button disabled={!canEdit} onClick={() => onSave(analysis, true)}>
+          <Button size="sm" disabled={!canEdit} onClick={() => onSave(analysis, true)}>
             <Check />
             Save & continue
           </Button>

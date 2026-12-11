@@ -50,7 +50,7 @@ import {
 import { exportCost } from "./export";
 export const workflowTabs = [
   "Pack Configuration",
-  "Product Identification",
+  "Product Data",
   "Block matching",
   "BOM & operations",
   "Fabric",
@@ -105,8 +105,8 @@ export function InquiryDetail({ id, initialTab = 0 }: { id: string; initialTab?:
   return (
     <Shell title="Inquiry details">
       <Heading
-        title={inquiry.description}
-        description={`${inquiry.fsb ? inquiry.fsb + " · " : ""}${inquiry.id} · ${inquiry.customer} · ${inquiry.season} · ${inquiry.phase}`}
+        title={inquiry.style || inquiry.customer}
+        description={inquiry.description}
       >
         <Badge status={inquiry.status} />
         <Button asChild variant="outline" size="sm">
@@ -229,6 +229,7 @@ export function Workflow({
         packQty: Number(pv("pack_quantity")) || 0,
         season: pv("season"),
         style: pv("style_number"),
+        description: pv("description"),
       },
       "Pack configuration reviewed",
     );
@@ -260,7 +261,7 @@ export function Workflow({
     );
     toast.success(id ? "Product information saved" : "Product details saved");
     if (proceed && !twoStep) setTab(2);
-    if (proceed && twoStep) toast.success("Pack configuration and product identification complete");
+    if (proceed && twoStep) toast.success("Pack configuration and product data complete");
   }
   function addProduct() {
     if (!canEdit) return;
@@ -395,13 +396,13 @@ export function Workflow({
   );
   return (
     <>
-      <div className="note justify-between items-center">
-        <span className="flex items-center gap-2">
-          <FileText size={15} />
-          <strong>{inquiry.style}</strong> · {inquiry.pack} · {inquiry.packQty} pieces
-        </span>
-        <span className="text-[10px]">Version {inquiry.version} · INR</span>
-      </div>
+      <dl className="note flex-wrap gap-x-6 gap-y-2">
+        <div><dt className="text-xs text-muted-foreground">Customer Name</dt><dd>{inquiry.customer}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">Style</dt><dd>{inquiry.style || "—"}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">Pack Type</dt><dd>{inquiry.pack || "—"}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">Pack Quantity</dt><dd>{inquiry.packQty || "—"}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">Description</dt><dd>{inquiry.description || "—"}</dd></div>
+      </dl>
       {!twoStep && (
         <div className="tabs-row">
           {visibleTabs.map((t, i) => (
@@ -564,13 +565,8 @@ export function Workflow({
           <Panel
             title={twoStep ? "Pack Configuration" : "AI-assisted analysis"}
             subtitle="Tech Pack Analysis service"
-            action={<Badge status={inquiry.analyzed ? "Ready for review" : "Draft"} />}
           >
             <div className="panel-body">
-              <div className="note">
-                <Sparkles size={16} />
-                Analysis suggestions require Maker confirmation.
-              </div>
               {processing ? (
                 <div className="flex items-center gap-2 text-xs text-primary" role="status">
                   <Loader2 size={16} className="animate-spin" />
@@ -1293,24 +1289,7 @@ export function Workflow({
             title="Inquiry history"
             description="Status, revisions, cost changes and review traceability."
           >
-            <select
-              aria-label="Inquiry commercial status"
-              className="filter-select"
-              disabled={!canEdit}
-              value={inquiry.inquiryStatus}
-              onChange={(e) =>
-                update(
-                  inquiry.id,
-                  { inquiryStatus: e.target.value as Inquiry["inquiryStatus"] },
-                  "Inquiry status changed",
-                )
-              }
-            >
-              <option>Draft</option>
-              <option>Sent</option>
-              <option>Confirmed</option>
-              <option>Lost</option>
-            </select>
+            <Badge status={inquiry.status} />
             <Button
               size="sm"
               variant="outline"

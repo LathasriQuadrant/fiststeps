@@ -141,7 +141,7 @@ const f = (key: string, label: string, path: string, wide?: boolean): ProductFie
 // Attributes follow the Development Tech Pack Analysis Checklist exactly.
 export const productSections: { title: string; fields: ProductField[] }[] = [
   {
-    title: "Product identification",
+    title: "Product Data",
     fields: [
       f("product_name", "Product name", "product_name"),
       f("category", "Product category", "category"),

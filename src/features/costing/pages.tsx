@@ -494,7 +494,7 @@ export function Reports() {
   }
   const reports = [
     "Inquiry Summary",
-    "Costing Status",
+    "Status",
     "Customer-wise Costing",
     "Style-wise Cost Comparison",
     "Fabric Cost Analysis",
