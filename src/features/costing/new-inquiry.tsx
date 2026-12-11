@@ -31,7 +31,6 @@ export function NewInquiry() {
   const [processing, setProcessing] = useState(false);
   const [apiError, setApiError] = useState("");
   const navigate = useNavigate();
-  const [step, setStep] = useState(1);
   const reference = "";
   const department = "";
   const sampleSize = "";
@@ -114,7 +113,6 @@ export function NewInquiry() {
   function save(draft: boolean) {
     if (!canCreateCosting(customer, style)) {
       toast.error("Customer Name and Style are required.");
-      setStep(1);
       return;
     }
     const source = samples[customer as keyof typeof samples] ?? Object.values(samples)[0];
@@ -162,15 +160,15 @@ export function NewInquiry() {
     <Shell title="New Costing">
       <Heading
         title="Create a new costing"
-        description={`Enter the costing details, then upload and analyse the tech pack. Costing ID: ${fsb}`}
+        description={`Enter the costing details and upload the tech pack. Costing ID: ${fsb}`}
       />
       <div className="workflow-strip">
-        <span className="workflow-step" data-active={step === 1}>
-          <span className="step-number">1</span>Costing details
+        <span className="workflow-step" data-active>
+          <span className="step-number">1</span>Costing details & tech pack
         </span>
         <ArrowRight size={13} />
-        <span className="workflow-step" data-active={step === 2}>
-          <span className="step-number">2</span>Tech pack upload
+        <span className="workflow-step">
+          <span className="step-number">2</span>Product Data
         </span>
       </div>
       {user.role !== "Maker" ? (
@@ -179,45 +177,41 @@ export function NewInquiry() {
         </div>
       ) : (
         <>
+          <Panel title="Costing details" subtitle="Enter the customer and style">
+            <div className="panel-body">
+              <div className="form-grid">
+                <label className="field">
+                  Customer Name *
+                  <input
+                    required
+                    list="customer-options"
+                    value={customer}
+                    placeholder="Select or type a new customer"
+                    onChange={(e) => setCustomer(e.target.value)}
+                  />
+                  <datalist id="customer-options">
+                    {user.customers.map((c) => <option key={c} value={c} />)}
+                  </datalist>
+                </label>
+                <label className="field">
+                  Style *
+                  <input required value={style} onChange={(e) => setStyle(e.target.value)} />
+                </label>
+              </div>
+            </div>
+          </Panel>
+          <div className="mt-5">
           <Panel
-            title={step === 1 ? "Costing details" : "Upload tech packs"}
-            subtitle={
-              step === 1
-                ? "Enter the customer and style"
-                : "Customer documents and supporting files"
-            }
-            action={step === 2 ? (
+            title="Upload tech packs"
+            subtitle="Customer documents and supporting files"
+            action={
               <Button variant="outline" size="sm" onClick={useSample}>
                 <Sparkles />
                 Use reference sample
               </Button>
-            ) : undefined}
+            }
           >
             <div className="panel-body">
-              {step === 1 ? (
-                <form
-                  id="new-inquiry"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setStep(2);
-                  }}
-                >
-                  <div className="form-grid">
-                    <label className="field">
-                      Customer Name *
-                      <select required value={customer} onChange={(e) => setCustomer(e.target.value)}>
-                        {user.customers.map((c) => <option key={c}>{c}</option>)}
-                      </select>
-                    </label>
-                    <label className="field">
-                      Style *
-                      <input required value={style} onChange={(e) => setStyle(e.target.value)} />
-                    </label>
-                    {/* Additional costing fields remain hidden until tech pack analysis. */}
-                  </div>
-                </form>
-              ) : (
-                <>
                   <TechPackInfo />
                   <div
                     className="upload-zone"
@@ -268,48 +262,30 @@ export function NewInquiry() {
                       {apiError} You can retry, or continue and enter the details manually.
                     </div>
                   ) : null}
-                </>
-              )}
             </div>
           </Panel>
+          </div>
           <div className="actions justify-between mt-5">
-            <Button
-              variant="outline"
-              onClick={() => (step === 2 ? setStep(1) : navigate({ to: "/inquiries" }))}
-              disabled={processing}
-            >
+            <Button variant="outline" onClick={() => navigate({ to: "/inquiries" })} disabled={processing}>
               <ArrowLeft />
-              {step === 2 ? "Back" : "Cancel"}
+              Cancel
             </Button>
             <div className="actions">
               <Button size="sm" variant="outline" disabled={processing} onClick={() => save(true)}>
                 <Save />
                 Save draft
               </Button>
-              {step === 1 ? (
-                <Button type="submit" form="new-inquiry">
-                  Next: upload tech pack
+              {(apiError || sample || analysis) && (
+                <Button onClick={() => save(false)} disabled={processing}>
+                  Next: Product Data
                   <ArrowRight />
                 </Button>
-              ) : (
-                <>
-                  {(apiError || sample || analysis) && (
-                    <Button onClick={() => save(false)} disabled={processing}>
-                      Create costing
-                      <ArrowRight />
-                    </Button>
-                  )}
-                  {!sample && !analysis && (
-                    <Button onClick={analyse} disabled={processing || !files.length}>
-                      {processing ? <Loader2 className="animate-spin" /> : <Sparkles />}
-                      {processing
-                        ? "Analysing…"
-                        : apiError
-                          ? "Retry analysis"
-                          : "Analyse tech pack"}
-                    </Button>
-                  )}
-                </>
+              )}
+              {!sample && !analysis && (
+                <Button onClick={analyse} disabled={processing || !files.length}>
+                  {processing ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                  {processing ? "Analysing…" : apiError ? "Retry analysis" : "Analyse tech pack"}
+                </Button>
               )}
             </div>
           </div>

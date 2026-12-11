@@ -111,18 +111,10 @@ function at(o: unknown, path: string): unknown {
 }
 
 export const packFields: { key: string; label: string; get: (p: ApiPack) => string }[] = [
-  { key: "pack_type", label: "Pack type", get: (p) => text(p.pack_type) },
-  { key: "pack_quantity", label: "Pack quantity", get: (p) => text(p.pack_quantity) },
-  { key: "product_count", label: "Product count", get: (p) => text(p.product_count) },
-  { key: "customer", label: "Customer", get: (p) => text(p.customer) },
-  { key: "style_number", label: "Style number", get: (p) => text(p.style_number) },
-  { key: "season", label: "Season", get: (p) => text(p.season) },
-  { key: "phase", label: "Phase", get: (p) => text(p.phase) },
-  {
-    key: "sold_as_set",
-    label: "Sold as set",
-    get: (p) => (p.sold_as_set == null ? "" : p.sold_as_set ? "Yes" : "No"),
-  },
+  { key: "customer", label: "Customer Name", get: (p) => text(p.customer) },
+  { key: "style_number", label: "Style", get: (p) => text(p.style_number) },
+  { key: "pack_type", label: "Pack Type", get: (p) => text(p.pack_type) },
+  { key: "pack_quantity", label: "Pack Quantity", get: (p) => text(p.pack_quantity) },
   { key: "description", label: "Description", get: (p) => text(p.description) },
 ];
 
