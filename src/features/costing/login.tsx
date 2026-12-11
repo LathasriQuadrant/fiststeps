@@ -4,7 +4,7 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png.asset.json";
 import { useDemo } from "./store";
-import { initialInquiries, type Role } from "./model";
+import { type Role } from "./model";
 export function Login() {
   const { login } = useDemo();
   const [email, setEmail] = useState("maker@firststeps.com");
@@ -21,11 +21,6 @@ export function Login() {
           Costing Platform
         </h1>
         <p>Intelligent Garment Costing & Product Analysis</p>
-        <div className="login-garments">
-          {initialInquiries.map((i) => (
-            <img key={i.id} src={i.image} alt={i.description} />
-          ))}
-        </div>
       </section>
       <form
         className="login-form"
