@@ -49,8 +49,8 @@ import {
 } from "./model";
 import { exportCost } from "./export";
 export const workflowTabs = [
-  "Tech pack",
-  "Products",
+  "Pack Configuration",
+  "Product Identification",
   "Block matching",
   "BOM & operations",
   "Fabric",
@@ -85,7 +85,7 @@ export function Workspace({ title, tab = 0 }: { title: string; tab?: number }) {
             ))}
         </select>
       </Heading>
-      {inquiry && <Workflow inquiry={inquiry} initialTab={tab} />}
+      {inquiry && <Workflow inquiry={inquiry} initialTab={tab} twoStep={tab < 2} />}
     </Shell>
   );
 }
@@ -128,8 +128,17 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
     </label>
   );
 }
-export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initialTab?: number }) {
+export function Workflow({
+  inquiry,
+  initialTab = 0,
+  twoStep = true,
+}: {
+  inquiry: Inquiry;
+  initialTab?: number;
+  twoStep?: boolean;
+}) {
   const { user, rates, update, add, log, audit } = useDemo();
+  const visibleTabs = twoStep ? workflowTabs.slice(0, 2) : workflowTabs;
   const [tab, setTab] = useState(initialTab);
   const [docIndex, setDocIndex] = useState(0);
   const [zoom, setZoom] = useState(100);
@@ -250,7 +259,8 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
       id ? "Product attributes corrected" : "Product details saved",
     );
     toast.success(id ? "Product information saved" : "Product details saved");
-    if (proceed) setTab(2);
+    if (proceed && !twoStep) setTab(2);
+    if (proceed && twoStep) toast.success("Pack configuration and product identification complete");
   }
   function addProduct() {
     if (!canEdit) return;
@@ -393,7 +403,7 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
         <span className="text-[10px]">Version {inquiry.version} · INR</span>
       </div>
       <div className="tabs-row">
-        {workflowTabs.map((t, i) => (
+        {visibleTabs.map((t, i) => (
           <Button
             key={t}
             variant="ghost"
@@ -699,6 +709,7 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
           onAdd={addProduct}
           onSave={saveProducts}
           onContinue={() => saveProducts(undefined, true)}
+          finalStep={twoStep}
           onRemove={removeProduct}
         />
       )}
@@ -1349,9 +1360,9 @@ export function Workflow({ inquiry, initialTab = 0 }: { inquiry: Inquiry; initia
           Previous
         </Button>
         <span className="text-[10px] text-muted-foreground">
-          {tab + 1} of {workflowTabs.length}
+          {tab + 1} of {visibleTabs.length}
         </span>
-        <Button size="sm" disabled={tab === 8} onClick={() => setTab(tab + 1)}>
+        <Button size="sm" disabled={tab >= visibleTabs.length - 1} onClick={() => setTab(tab + 1)}>
           Next
           <ArrowRight />
         </Button>

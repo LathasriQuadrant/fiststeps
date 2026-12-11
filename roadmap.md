@@ -1,5 +1,11 @@
 # First Steps prototype
 
+## Two-step flow and brand theme
+
+- [x] Show only Pack Configuration and Product Identification in new costing and inquiry flows; preserve other costing modules
+- [x] Apply the official black-and-orange brand theme using shared design tokens
+- [x] Verify editing, saving, navigation and desktop/mobile layouts
+
 - [x] Shared demo roles, customers, inquiry state and audit trail
 - [x] Dashboard, searchable inquiries and inquiry creation/upload
 - [x] Simulated analysis, editable products, block matching and BOM

@@ -13,6 +13,7 @@ export function ProductsEditor({
   onSave,
   onContinue,
   onRemove,
+  finalStep = false,
 }: {
   analysis: TechPackAnalysis;
   selected: string;
@@ -23,6 +24,7 @@ export function ProductsEditor({
   onSave: (id?: string) => void;
   onContinue: () => void;
   onRemove: (id: string) => void;
+  finalStep?: boolean;
 }) {
   const products = analysis.response.product_identifications;
   const current = products.find((p) => p.product_id === selected) ?? products[0];
@@ -30,7 +32,7 @@ export function ProductsEditor({
   const images = (current?.product_images ?? []).filter((i) => i.url);
   return (
     <div className="products-workspace">
-      <Heading title="Individual products" description={`${products.length} garment types`}>
+      <Heading title="Product Identification" description={`${products.length} garment types`}>
         <Button variant="outline" size="sm" disabled={!canEdit} onClick={onAdd}>
           <Plus />
           Add product
@@ -41,7 +43,7 @@ export function ProductsEditor({
         </Button>
         <Button size="sm" disabled={!canEdit || !products.length} onClick={onContinue}>
           <CheckCheck />
-          Save & Continue
+          {finalStep ? "Save & Finish" : "Save & Continue"}
         </Button>
       </Heading>
       <div className="products-grid grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-4 items-start">

@@ -41,3 +41,4 @@ use the editor.
 - Keep full product identification and blank manual additions in the shared inquiry analysis record; the Products editor uses checklist fields and isolated individual saves so corrections survive tab navigation without inventing missing extraction values.
 - New costing starts with tech pack upload and analysis; the API's pack configuration pre-fills costing details and a sequential FSB-<year>-NNNN number is generated in the browser (demo numbering until the real FSB rule is defined).
 - On the Products tab the page scrolls normally; both product cards use a tall fixed workspace with independent internal scrolling, and the Previous/Next row always sits below the cards.
+- Inquiry workflows expose only pack configuration and product identification, finishing with a save; legacy costing workspaces retain their full workflow so other modules remain intact.

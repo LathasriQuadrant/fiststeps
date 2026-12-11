@@ -162,16 +162,12 @@ export function NewInquiry() {
         description={`Upload the tech pack first; costing details are read from it. Costing no. ${fsb}`}
       />
       <div className="workflow-strip">
-        <span className="workflow-step" data-active={step === 1}>
-          <span className="step-number">1</span>Tech pack upload
-        </span>
-        <ArrowRight size={13} />
-        <span className="workflow-step" data-active={step === 2}>
-          <span className="step-number">2</span>Costing details
+        <span className="workflow-step" data-active={true}>
+          <span className="step-number">1</span>Pack Configuration
         </span>
         <ArrowRight size={13} />
         <span className="workflow-step">
-          <span className="step-number">3</span>Analysis & review
+          <span className="step-number">2</span>Product Identification
         </span>
       </div>
       {user.role !== "Maker" ? (
@@ -181,7 +177,7 @@ export function NewInquiry() {
       ) : (
         <>
           <Panel
-            title={step === 2 ? "Costing details" : "Upload tech packs"}
+            title={step === 2 ? "Pack Configuration" : "Upload tech packs"}
             subtitle={
               step === 2
                 ? analysis
